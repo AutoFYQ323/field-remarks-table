@@ -1114,4 +1114,13 @@ TEXT = {
     '方向无法判断 {} 段：环上的终点不能唯一断开这个环。已写入临时图层，请在地图上查看。': '{} tramos sin dirección: los finales del bucle no dan un corte único. Escritos en una capa temporal; mírelos en el mapa.',
     '方向无法判断': 'Dirección sin decidir',
     '伪成环：两边不靠这条线也能从起点走到，分不出方向。已写入临时图层。': 'Falso bucle: los dos lados se alcanzan desde el inicio sin esta línea, así que la dirección queda abierta. Escrito en una capa temporal.',
+    '非分类图层且「筛选」仍是「全部」时，表格里点到哪一列，「筛选」就切到哪个字段。已经勾选具体值后，点其它字段不再切换。分类图层保持「分类筛选」不跟随。默认开。': 'En capas no categorizadas, mientras el filtro sigue en «Todos», cambia a la columna que pulse. Tras marcar valores concretos, pulsar otro campo ya no cambia. Las capas categorizadas se quedan en el filtro por categoría. Activado por defecto.',
+    '图层尚未就绪，请稍后再打开。': 'La capa aún no está lista. Ábrala de nuevo en un momento.',
+    '目标图层正在编辑。请先保存并关闭编辑，再复制。': 'La capa de destino está en edición. Guarde y cierre la edición primero, luego copie.',
+    '无法写入目标图层。请检查图层是否只读。': 'No se puede escribir en la capa de destino. Compruebe si es de solo lectura.',
+    '写入目标图层失败。': 'Falló la escritura en la capa de destino.',
+    '全部-文件加载': 'Todo — desde archivo',
+    '仅点-文件加载': 'Solo puntos — desde archivo',
+    '仅线-文件加载': 'Solo líneas — desde archivo',
+    '仅面-文件加载': 'Solo polígonos — desde archivo',
 }

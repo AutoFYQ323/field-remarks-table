@@ -485,6 +485,86 @@ class FeatureTableModel(QAbstractTableModel):
     def filter_field(self):
         return self._filter_field
 
+    def iter_scope_text_features(self):
+        """Features in the current scope that pass the text filter.
+
+        The category / field-value filter is left out, so the Filter value
+        list still shows every value that survives the text filter.
+        """
+        layer = self._layer
+        if layer is None:
+            return
+
+        req = QgsFeatureRequest()
+        req.setFlags(QgsFeatureRequest.Flag.NoGeometry)
+
+        if self._scope_mode == "selected":
+            selected = layer.selectedFeatureIds()
+            if not selected:
+                return
+            req.setFilterFids(selected)
+        elif self._scope_mode == "canvas":
+            rect = self._canvas_rect
+            if rect is None or rect.isEmpty():
+                return
+            req.setFilterRect(rect)
+        elif self._scope_mode == "modified":
+            changed = self.modified_fids()
+            if not changed:
+                return
+            req.setFilterFids(changed)
+
+        text = (self._text_filter or "").lower()
+        filter_idx = None
+        if self._filter_field:
+            try:
+                filter_idx = layer.fields().indexFromName(self._filter_field)
+            except Exception:
+                filter_idx = -1
+            if filter_idx < 0:
+                filter_idx = None
+
+        pre = self._provider_prefilter(layer, text, filter_idx)
+        if pre:
+            req.setFilterExpression(pre)
+
+        try:
+            features = layer.getFeatures(req)
+        except Exception:
+            return
+        try:
+            feature_iter = iter(features)
+        except Exception:
+            return
+        while True:
+            try:
+                feat = next(feature_iter)
+            except StopIteration:
+                break
+            except Exception:
+                break
+            if text:
+                if filter_idx is not None:
+                    try:
+                        value = feat.attribute(filter_idx)
+                    except Exception:
+                        continue  # nosec B112
+                    if not self._filter_hit(value, text, filter_idx):
+                        continue  # nosec B112
+                else:
+                    matched = False
+                    try:
+                        attrs = feat.attributes()
+                    except Exception:
+                        attrs = []
+                    for index, value in enumerate(attrs):
+                        if self._filter_hit(value, text, index):
+                            matched = True
+                            break
+                    if not matched:
+                        continue  # nosec B112
+            yield feat
+
     def selected_only(self):
         return self._scope_mode == "selected"
 

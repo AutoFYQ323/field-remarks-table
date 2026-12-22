@@ -131,8 +131,8 @@ def check_help():
         except SystemExit:
             problems.append("%s help has no %s" % (lang, name))
             continue
-        if len(pages) != 5:
-            problems.append("%s help has %s pages, expected 5" % (lang, len(pages)))
+        if len(pages) != 4:
+            problems.append("%s help has %s pages, expected 4" % (lang, len(pages)))
             continue
         for title, html in pages:
             if not str(title).strip():
@@ -180,7 +180,7 @@ def main():
         else:
             sys.stdout.write("\n")
         return 1
-    sys.stdout.write("i18n check ok: %s strings, es/fr/ar/de/ja/ko, 5 help pages\n" % len(keys))
+    sys.stdout.write("i18n check ok: %s strings, es/fr/ar/de/ja/ko, 4 help pages\n" % len(keys))
     return 0
 
 

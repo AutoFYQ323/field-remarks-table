@@ -6,6 +6,7 @@ import html
 from collections import Counter
 
 from qgis.PyQt.QtCore import Qt
+from qgis.PyQt.QtGui import QBrush, QColor, QFont, QPalette
 from qgis.PyQt.QtWidgets import (
     QDialog,
     QVBoxLayout,
@@ -30,7 +31,7 @@ from qgis.PyQt.QtWidgets import (
     QFrame,
     QSizePolicy,
 )
-from qgis.core import QgsProject
+from qgis.core import QgsLayerTreeNode, QgsProject
 
 from .layer_utils import (
     FILTER_ALL,
@@ -49,6 +50,8 @@ from .layer_source import (
     sublayer_label,
     load_vector_layer,
     add_layer_to_project,
+    LOADED_PROP,
+    _FIELD_MAP_GROUP,
 )
 from .clipboard_source import (
     read_clipboard_text,
@@ -61,6 +64,7 @@ from .field_transfer import (
     geometry_types_compatible,
     auto_match_target_to_source,
     field_fill_stats,
+    geometry_family,
 )
 from .mapping_store import load_mapping_config, save_mapping_config
 
@@ -73,6 +77,54 @@ DUP_COMBO_STYLE = (
     "QComboBox { background: #ffebee; color: #c62828; font-weight: bold;"
     " border: 1px solid #e57373; }"
 )
+_RED = QColor("#c62828")
+_GREEN = QColor("#2e7d32")
+_FILE_PREFIX = "file:"
+
+
+def _text_color(widget):
+    palette = widget.palette()
+    role = getattr(QPalette, "Text", None)
+    if role is None:
+        nested = getattr(QPalette, "ColorRole", None)
+        role = getattr(nested, "Text", None) if nested is not None else None
+    if role is None:
+        return QColor("#202020")
+    try:
+        return palette.color(role)
+    except Exception:
+        return QColor("#202020")
+
+
+def _foreground_role():
+    nested = getattr(Qt, "ItemDataRole", None)
+    if nested is not None:
+        role = getattr(nested, "ForegroundRole", None)
+        if role is not None:
+            return role
+    return getattr(Qt, "ForegroundRole", None)
+
+
+def _family_of(mode):
+    text = str(mode or FILTER_ALL)
+    if text.startswith(_FILE_PREFIX):
+        text = text.split(":", 1)[1]
+    if text in (FILTER_POINT, FILTER_LINE, FILTER_POLYGON, FILTER_ALL):
+        return text
+    return FILTER_ALL
+
+
+def _plain_label(family):
+    return tr(FILTER_LABELS.get(family, "全部"))
+
+
+def _file_label(family):
+    return {
+        FILTER_ALL: tr("全部-文件加载"),
+        FILTER_POINT: tr("仅点-文件加载"),
+        FILTER_LINE: tr("仅线-文件加载"),
+        FILTER_POLYGON: tr("仅面-文件加载"),
+    }.get(family, tr("全部-文件加载"))
 
 
 class NoWheelComboBox(QComboBox):
@@ -242,7 +294,7 @@ class TransferTab(QWidget):
         self.chk_hide_matched.toggled.connect(self._rebuild_source_combos)
         self.auto_match_btn.clicked.connect(self._auto_match)
         self.clear_map_btn.clicked.connect(self._clear_mapping)
-        self.refresh_btn.clicked.connect(self.refresh_layers)
+        self.refresh_btn.clicked.connect(self._refresh_all)
         self.save_btn.clicked.connect(self._save_clicked)
         self.load_file_btn.clicked.connect(self._load_from_file)
         self.load_clip_btn.clicked.connect(self._load_from_clipboard)
@@ -277,16 +329,8 @@ class TransferTab(QWidget):
         self.opt_box.setTitle(tr("复制选项"))
         self.only_selected_cb.setText(tr("仅复制源图层中选中的要素"))
         self.reproject_cb.setText(tr("坐标系不同时自动重投影到目标图层"))
-        for combo in (self.source_filter, self.target_filter):
-            current = combo.currentData()
-            combo.blockSignals(True)
-            for i, key in enumerate((FILTER_ALL, FILTER_POINT, FILTER_LINE, FILTER_POLYGON)):
-                if i < combo.count() and combo.itemData(i) == key:
-                    combo.setItemText(i, tr(FILTER_LABELS[key]))
-            idx = combo.findData(current)
-            if idx >= 0:
-                combo.setCurrentIndex(idx)
-            combo.blockSignals(False)
+        self._rebuild_filters()
+        self.refresh_layers()
         self._rebuild_source_combos()
 
     def _make_filter_combo(self):
@@ -297,6 +341,132 @@ class TransferTab(QWidget):
 
     def _filter_mode(self, combo):
         return combo.currentData() or FILTER_ALL
+
+    def _in_field_map_group(self, layer):
+        if layer is None:
+            return False
+        try:
+            node = QgsProject.instance().layerTreeRoot().findLayer(layer.id())
+        except Exception:
+            return False
+        parent = node
+        shown = tr(_FIELD_MAP_GROUP)
+        while parent is not None:
+            try:
+                parent = parent.parent()
+            except Exception:
+                return False
+            if parent is None:
+                return False
+            try:
+                if parent.nodeType() != QgsLayerTreeNode.NodeType.NodeGroup:
+                    continue
+                name = parent.name() or ""
+            except Exception:
+                continue  # nosec B112
+            if name in (_FIELD_MAP_GROUP, shown):
+                return True
+        return False
+
+    def _loaded_here(self, layer):
+        if layer is None:
+            return False
+        clip = getattr(self, "_clip_layer", None)
+        if clip is not None:
+            try:
+                if layer.id() == clip.id():
+                    return True
+            except Exception:
+                pass  # nosec B110
+        try:
+            if str(layer.customProperty(LOADED_PROP) or "") == "1":
+                return True
+        except Exception:
+            pass  # nosec B110
+        return self._in_field_map_group(layer)
+
+    def _file_layers(self):
+        found = []
+        seen = set()
+        for layer in list_vector_layers(FILTER_ALL):
+            if self._loaded_here(layer):
+                found.append(layer)
+                seen.add(layer.id())
+        clip = self._clip_layer
+        if clip is not None and clip.id() not in seen and self._loaded_here(clip):
+            found.append(clip)
+        return found
+
+    def _file_families(self):
+        found = set()
+        for layer in self._file_layers():
+            family = geometry_family(layer)
+            if family:
+                found.add(family)
+        return found
+
+    def _layer_matches_mode(self, layer, mode):
+        family = _family_of(mode)
+        if str(mode or "").startswith(_FILE_PREFIX) and not self._loaded_here(layer):
+            return False
+        if family == FILTER_ALL:
+            return True
+        return geometry_family(layer) == family or layer_matches_filter(layer, family)
+
+    def _paint_layer_item(self, combo, layer):
+        role = _foreground_role()
+        if role is None or combo.count() < 1:
+            return
+        color = _RED if self._loaded_here(layer) else _GREEN
+        combo.setItemData(combo.count() - 1, QBrush(color), role)
+
+    def _select_mode(self, combo, mode):
+        mode = str(mode or FILTER_ALL)
+        index = combo.findData(mode)
+        if index < 0:
+            index = combo.findData(_family_of(mode))
+        if index < 0:
+            index = 0
+        combo.setCurrentIndex(index)
+
+    def _preferred_source_mode(self, family):
+        family = _family_of(family)
+        files = self._file_layers()
+        if family == FILTER_ALL:
+            if files:
+                return _FILE_PREFIX + FILTER_ALL
+            return FILTER_ALL
+        if family in self._file_families():
+            return _FILE_PREFIX + family
+        return family
+
+    def _rebuild_filters(self):
+        source_mode = self.source_filter.currentData() or FILTER_ALL
+        target_mode = self.target_filter.currentData() or FILTER_ALL
+        families = self._file_families()
+        files = self._file_layers()
+        self._syncing_filter = True
+        self.source_filter.blockSignals(True)
+        self.target_filter.blockSignals(True)
+        self.source_filter.clear()
+        self.target_filter.clear()
+        for family in (FILTER_ALL, FILTER_POINT, FILTER_LINE, FILTER_POLYGON):
+            self.source_filter.addItem(_plain_label(family), family)
+            self.target_filter.addItem(_plain_label(family), family)
+        if files:
+            self.source_filter.addItem(_file_label(FILTER_ALL), _FILE_PREFIX + FILTER_ALL)
+            for family in (FILTER_POINT, FILTER_LINE, FILTER_POLYGON):
+                if family in families:
+                    self.source_filter.addItem(_file_label(family), _FILE_PREFIX + family)
+        self._select_mode(self.source_filter, source_mode)
+        self._select_mode(self.target_filter, _family_of(target_mode))
+        self.source_filter.blockSignals(False)
+        self.target_filter.blockSignals(False)
+        self._syncing_filter = False
+
+    def _refresh_all(self):
+        self._rebuild_filters()
+        self.refresh_layers()
 
     def _apply_saved_filter(self):
         mode = self._saved.get("filter_mode")
@@ -327,16 +497,18 @@ class TransferTab(QWidget):
     def _on_source_filter_changed(self, index):
         if self._syncing_filter:
             return
+        family = _family_of(self.source_filter.currentData())
         self._syncing_filter = True
-        self.target_filter.setCurrentIndex(index)
+        self._select_mode(self.target_filter, family)
         self._syncing_filter = False
         self.refresh_layers()
 
     def _on_target_filter_changed(self, index):
         if self._syncing_filter:
             return
+        mode = self._preferred_source_mode(self.target_filter.currentData())
         self._syncing_filter = True
-        self.source_filter.setCurrentIndex(index)
+        self._select_mode(self.source_filter, mode)
         self._syncing_filter = False
         self.refresh_layers()
 
@@ -344,21 +516,28 @@ class TransferTab(QWidget):
         current_source = self.source_combo.currentData()
         current_target = self.target_combo.currentData()
 
+        self._rebuild_filters()
         self.source_combo.blockSignals(True)
         self.target_combo.blockSignals(True)
         self.source_combo.clear()
         self.target_combo.clear()
 
-        filter_mode = self._filter_mode(self.source_filter)
-        for layer in list_vector_layers(filter_mode):
-            self.source_combo.addItem(layer_display_label(layer), layer.id())
+        source_mode = self._filter_mode(self.source_filter)
+        target_mode = _family_of(self._filter_mode(self.target_filter))
+        for layer in list_vector_layers(FILTER_ALL):
+            if not self._layer_matches_mode(layer, source_mode):
+                continue
+            self.source_combo.addItem(layer_display_label(layer, with_count=True), layer.id())
+            self._paint_layer_item(self.source_combo, layer)
         # The clipboard layer is not in the project: add it to the source list
         # only, so users can map from it without a stray legend layer.
         clip = self._clip_layer
-        if clip is not None and layer_matches_filter(clip, filter_mode):
-            self.source_combo.addItem(layer_display_label(clip), clip.id())
-        for layer in list_vector_layers(filter_mode):
+        if clip is not None and self._layer_matches_mode(clip, source_mode):
+            self.source_combo.addItem(layer_display_label(clip, with_count=True), clip.id())
+            self._paint_layer_item(self.source_combo, clip)
+        for layer in list_vector_layers(target_mode):
             self.target_combo.addItem(layer_display_label(layer), layer.id())
+            self._paint_layer_item(self.target_combo, layer)
 
         if not self._restore_combo(self.source_combo, current_source):
             self._restore_layer_combo(
@@ -480,9 +659,16 @@ class TransferTab(QWidget):
             used.append(combo.currentData() or "")
         counts = Counter(name for name in used if name)
         dup_names = {name for name, count in counts.items() if count > 1}
+        normal = _text_color(self)
 
-        for _row, combo in self._iter_mapping_combos():
+        for row, combo in self._iter_mapping_combos():
             name = combo.currentData() or ""
+            item = self.mapping_table.item(row, 0)
+            if item is not None:
+                font = QFont(item.font())
+                font.setBold(not name)
+                item.setFont(font)
+                item.setForeground(QBrush(_RED if not name else normal))
             if name in dup_names:
                 combo.setStyleSheet(DUP_COMBO_STYLE)
                 combo.setToolTip(
@@ -668,6 +854,7 @@ class TransferTab(QWidget):
             return
 
         add_layer_to_project(layer)
+        self._rebuild_filters()
         self.refresh_layers()
         idx = self.source_combo.findData(layer.id())
         if idx >= 0:
@@ -676,8 +863,12 @@ class TransferTab(QWidget):
 
     def _select_loaded_source(self, layer):
         """Put a freshly loaded layer into the source combo, relaxing the filter."""
-        if not layer_matches_filter(layer, self._filter_mode(self.source_filter)):
-            idx = self.source_filter.findData(FILTER_ALL)
+        self._rebuild_filters()
+        if not self._layer_matches_mode(layer, self._filter_mode(self.source_filter)):
+            mode = self._preferred_source_mode(geometry_family(layer) or FILTER_ALL)
+            idx = self.source_filter.findData(mode)
+            if idx < 0:
+                idx = self.source_filter.findData(FILTER_ALL)
             if idx >= 0 and idx != self.source_filter.currentIndex():
                 self.source_filter.setCurrentIndex(idx)
             else:
@@ -739,6 +930,7 @@ class TransferTab(QWidget):
             QMessageBox.warning(self, tr("字段映射复制"), tr("源图层与目标图层不能相同。"))
             return
 
+        allow_mismatch = False
         if not geometry_types_compatible(source_layer, target_layer):
             reply = QMessageBox.question(
                 self, tr("字段映射复制"), tr("源与目标几何类型不同，仍要继续吗？"),
@@ -746,6 +938,7 @@ class TransferTab(QWidget):
             )
             if reply != QMessageBox.StandardButton.Yes:
                 return
+            allow_mismatch = True
 
         mapping = self._collect_mapping()
         if not mapping:
@@ -760,13 +953,13 @@ class TransferTab(QWidget):
             source_layer, target_layer, mapping,
             only_selected=self.only_selected_cb.isChecked(),
             reproject=self.reproject_cb.isChecked(),
+            allow_mismatch=allow_mismatch,
         )
 
         if result["success"]:
             msg = tr("成功复制 {} 条要素到「{}」。").format(result["copied"], target_layer.name())
             if result["skipped"]:
                 msg += tr("\n跳过 {} 条。").format(result["skipped"])
-            msg += tr("\n\n请记得在目标图层上保存编辑。")
             QMessageBox.information(self, tr("字段映射复制"), msg)
         else:
             QMessageBox.critical(self, tr("字段映射复制"), tr("复制失败：\n") + "\n".join(result["errors"]))

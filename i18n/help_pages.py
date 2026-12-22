@@ -8,7 +8,7 @@ PAGES_ZH = (
 <h3>功能介绍</h3>
 <p>这是 QGIS 自带属性表旁边的一张表，不替换 F6，也不占用 F6 的快捷键。
 用来看和改矢量图层的属性：排序、筛选、冻结列、批量赋值、按要素编号粘贴、导出。
-字段备注、设置、字段映射、线方向各自有一页。</p>
+字段备注、设置、字段映射各自有一页。线方向检查已移到 Layers Panel Tools 插件。</p>
 <h3>使用说明</h3>
 <ul>
 <li><b>打开</b>：工具栏按钮、菜单「矢量 → Field Remarks Table」，或图层右键。先在图例里选中矢量图层。</li>
@@ -20,7 +20,7 @@ PAGES_ZH = (
 <li><b>列标题右键</b>：复制本列、带表头复制、可回贴复制、粘贴回本列、唯一值统计、选中重复值、选中空值、编辑备注。可回贴带要素编号，改的是第二列，按编号写回，不按行号对位。日期复制成 2024-09-01 这种文字。</li>
 <li><b>左侧序号右键</b>：按表格显示顺序选行，例如 10-50、1-20,35、80-（到末行）。</li>
 <li><b>拖列</b>：只改本窗口的显示顺序，不改图层字段顺序。关掉窗口后不记住。</li>
-<li><b>顶栏从左到右</b>：钉、范围、冻结、筛选、过滤。蓝色图钉时表跟着图例当前层走，红色图钉时钉住当前层。范围有全部要素、仅选中、地图可见、仅已修改。冻结把一列固定在左边，左右表的行对齐。筛选是两个下拉：左边选分类或字段，右边多选，满足任一即留下；右边第一项「全部」表示这次不额外筛选。过滤是输入即搜，大约半秒生效。筛选和过滤同时起作用。</li>
+<li><b>顶栏从左到右</b>：钉、范围、冻结、筛选、过滤。蓝色图钉时表跟着图例当前层走，红色图钉时钉住当前层。范围有全部要素、仅选中、地图可见、仅已修改。冻结把一列固定在左边，左右表的行对齐。筛选是两个下拉：左边选分类或字段，右边多选，满足任一即留下；右边第一项「全部」表示这次不额外筛选。过滤是输入即搜，大约半秒生效。筛选和过滤同时起作用。过滤有内容时，筛选下拉里的值和数量按过滤后的行来算；筛选勾了具体值后，点其它字段不再切换筛选字段。</li>
 <li><b>未保存的修改</b>：单元格淡黄底，悬停写着还没保存。关掉窗口不额外弹窗，保存和回滚仍由 QGIS 管。</li>
 <li><b>写入校验</b>：手改、赋值、快速插入、粘贴回本列都会按字段类型检查。类型不符的跳过。小数写入整数会四舍五入，超长文字会先列出例子让你确认。表达式字段和不能编辑的连接字段只读。</li>
 <li><b>赋值</b>（只在编辑模式出现）：常量、前后序号、前后加字、表达式、替换。可更新筛选行或更新选中。常量可输入另一个字段名，把那一列抄过来；要写入和字段名一模一样的文字，用单引号包起来。前后序号在已有文字前面或后面加序号，原文字保留，位数可选不补零、自动或指定位数，补零只留在文本字段，空白格子只写序号。前后加字只改已有文字，空白不动。表达式用 QGIS 表达式。替换有三种落点，默认「标准」，写入默认「常量」。标准只改命中的那段，一格里出现多次就都改。基于查找值在命中前面或后面插入，原文留下。所在字段只要命中，整格换成新内容。写入是固定文字，或按每个要素计算的表达式。模式在一个格子里，停在标准、基于查找值或所在字段上再选。默认区分大小写、部分匹配。这两个开关是图标：点亮区分大小写后 Ab 和 ab 不算同一个；点亮完整匹配后必须整格相等。空白格子不参与。常量留空表示删掉命中的那段。</li>
@@ -90,9 +90,8 @@ PAGES_ZH = (
 <li><b>快捷键</b>：每个工具一行，点进输入框按组合键录制，按 Backspace 或 Delete 清除。只在 QGIS 窗口内响应，不是系统全局。已被其它行、表格内固定键（复制单元格、剪切、粘贴）或 QGIS 其它功能占用的组合键不会被接受，并写明被谁占用。属性表没打开时，在 QGIS 主窗口按快捷键会先打开属性表再执行对应功能。「清除全部」一次清空全部录制。</li>
 <li><b>参数</b>：
 「显示所选要素的线长度」：线图层时，属性表窗口底部中间显示当前所选要素的线长合计。读几何自己算，不读字段。默认关。
-「筛选跟随所选字段」：非分类图层时，表格里点到哪一列，「筛选」就切到哪个字段（已勾选的值重置为「全部」）；分类图层保持「分类筛选」不跟随。默认开。
+「筛选跟随所选字段」：非分类图层且「筛选」仍是「全部」时，表格里点到哪一列，「筛选」就切到哪个字段。已经勾选具体值后，点其它字段不再切换。分类图层保持「分类筛选」不跟随。默认开。
 「快速筛选值上限」：「筛选」的值下拉最多列出多少个不同的值，值很多时只列前面这些。
-「线方向检查吸附容差（米）」：端点距离不超过这个值才算接上，默认 0.6。线方向检查窗口里的容差和这里联动。
 「列标题显示」：仅字段名（只显示数据源里的字段名）、别名优先（有别名或字段备注显示名时只显示它，没有就显示字段名）、别名和字段名（两行都显示，默认）。
 「编辑模式赋值方式默认」：记住上次（默认），或常量、前后序号、前后加字、表达式、替换中的一种。</li>
 </ul>
@@ -110,29 +109,8 @@ PAGES_ZH = (
 <li><b>选图层</b>：上面选源，下面选目标。可以用点、线、面过滤列表。源图层也可以从文件加载，包括 QGIS 能打开的矢量文件；或「从剪贴板加载」：先在源工程里用 QGIS「编辑 → 复制要素」，再点这个按钮，指定源坐标系后会建一个临时图层并自动选为源图层。</li>
 <li><b>对字段</b>：每一行是目标图层的一个字段，右边选源字段。可以按名称自动匹配。模糊匹配会忽略空格和下划线，只有能唯一对上时才填上。「隐藏已匹配源字段」打开时，已经用过的源字段不再出现在其它行里。关掉之后，同一个源字段可以配给多个目标字段，重复的会标红。</li>
 <li><b>复制选项</b>：可以只复制源图层里选中的要素。坐标系不同时，默认重投影到目标图层。</li>
-<li><b>开始复制</b>：写入目标图层的编辑缓冲。复制完要在目标图层上保存编辑，才会落到文件里。</li>
+<li><b>开始复制</b>：写入目标图层。若目标图层正在编辑，请先保存并关闭编辑。几何会按目标图层适配，shapefile 也能写入。</li>
 <li><b>保存</b>：字段对应关系保存在本机，下次打开还能用。换了一对图层之后，按那一对图层各自记住。</li>
-</ul>
-""",
-    ),
-    (
-        "线方向",
-        """
-<h3>功能介绍</h3>
-<p>从起点图层的全部点同时出发，沿相接的线往外走，找出数字化方向反了的线，并可以翻转顶点顺序。
-起点不再挑一个：分类筛选后剩几个点，就同时从几个点出发，一条线的方向由离它最近的那个起点决定。
-端点靠得够近才算接上。中间断开就停下，不会把下一段硬接上。不改属性，只改线的顶点顺序，写入编辑缓冲，需要你自己保存图层。</p>
-<p>检查只报一种错误：无法从任何起点走到的线。线走到头断掉是正常现象，不算错误。</p>
-<h3>使用说明</h3>
-<ul>
-<li><b>入口</b>：属性表工具栏上的线方向。</li>
-<li><b>吸附容差</b>：单位是米，默认 0.6（也可以在「设置 → 参数」里改）。A 靠近 B、B 靠近 C 时，三个端点会算成同一个点，即使 A 和 C 比容差更远。端点很密的地方要看清楚再设。</li>
-<li><b>起点图层</b>：选一个点图层。右边的「全部」是分类筛选：图例里没勾的分类也会列出来，勾上才参与；筛选剩下多少个点，就同时作为多少个起点。接不到任何线端的起点会跳过并在结果里说明。</li>
-<li><b>线</b>：至少加一个线图层。可以加多条，每条各自筛选分类。线在走向上被当成从左到右：起点一侧是线的起点，另一侧是线的终点。</li>
-<li><b>分叉</b>：每个线端点都看成一个连接点。线走到一个点，从这里分出几条线时，每条都顺着往外走，方向都是离开这个点，不算错误。</li>
-<li><b>终点</b>：可以不选。终点只在线成环的地方起作用：环在终点处断开，等于线在终点互不连通，两边的线各自朝终点走。不成环的地方不需要终点，放了也不起作用，行走照常经过。环上没有终点时，近的起点先到，两头碰面的那条线分不出方向，叫伪成环，会写入临时图层，表里默认不勾。环上正好一个终点、并且落在线的接头上，环就在那里断开，再检查就能定方向。环上有多个终点，或终点落在线的中间而不是接头上（例如六条线围成一个环、每条线中间都有一个终点），无法判断该在哪一处断开，这些线也会写入临时图层，不会被当成方向正确。</li>
-<li><b>开始之后</b>：结果窗口置顶，不挡地图。方向反了的线默认打勾，伪成环默认不勾。「翻转勾选」只翻打了勾的线。一端空着、没挂上、方向互相矛盾的线不会动。</li>
-<li><b>临时图层</b>：会放出方向反了、伪成环、方向无法判断的临时点，默认打开，方便在地图上对照。关掉结果窗口后，这些临时图层还在，不需要可以自己移除。</li>
 </ul>
 """,
     ),
@@ -145,7 +123,7 @@ PAGES_EN = (
 <h3>What it does</h3>
 <p>This is a table beside the built-in QGIS attribute table. It does not replace F6 and does not take the F6 shortcut.
 Use it to view and edit a vector layer: sort, filter, freeze a column, fill values, paste by feature id, and export.
-Field remarks, settings, field mapping, and line direction each have their own page.</p>
+Field remarks, settings, and field mapping each have their own page. Line-direction check is now on the Layers Panel Tools plugin.</p>
 <h3>How to use</h3>
 <ul>
 <li><b>Open</b> from the toolbar, <b>Vector → Field Remarks Table</b>, or the layer context menu. Select a vector layer in the Layers panel first.</li>
@@ -157,7 +135,7 @@ Field remarks, settings, field mapping, and line direction each have their own p
 <li><b>Right-click a column header</b> to copy the column, copy with the header, copy for paste-back, paste back, show unique values, select duplicates, select blanks, or edit remarks. Paste-back keeps the feature id in column 1 (the header starts with #fid). Edit column 2 only. Values are written by id, not by row position. Dates are copied as 2024-09-01.</li>
 <li><b>Right-click a row number</b> to select displayed rows, for example 10-50, 1-20,35, or 80- through the last row.</li>
 <li><b>Drag a column</b> to change the order in this window only. The layer field order stays the same. The order is not kept after you close the window.</li>
-<li><b>Top bar, left to right</b>: pin, scope, freeze, category/field filter, text filter. A blue pin follows the current legend layer. A red pin keeps this layer. Scope is all features, selected, visible on the map, or modified in this edit session. Freeze locks one column on the left and keeps rows aligned. The filter has two boxes: a category or a field on the left, and values on the right (any checked value keeps the row). The first right-hand item, All, adds no extra filter. The text box filters as you type, after about half a second. Both filters apply together.</li>
+<li><b>Top bar, left to right</b>: pin, scope, freeze, category/field filter, text filter. A blue pin follows the current legend layer. A red pin keeps this layer. Scope is all features, selected, visible on the map, or modified in this edit session. Freeze locks one column on the left and keeps rows aligned. The filter has two boxes: a category or a field on the left, and values on the right (any checked value keeps the row). The first right-hand item, All, adds no extra filter. The text box filters as you type, after about half a second. Both filters apply together. When the text filter has content, the Filter value list and counts follow the filtered rows. After you check specific Filter values, clicking another field no longer switches the Filter field.</li>
 <li><b>Unsaved edits</b> use a pale yellow cell. Closing the window does not add another prompt. Save and rollback stay with QGIS.</li>
 <li><b>Value checks</b> apply to hand edits, fill, quick insert, and paste-back. Values that do not fit the field type are skipped. Decimals written into an integer field are rounded. Text that is longer than the field is listed before you confirm. Expression fields and non-editable joins are read-only.</li>
 <li><b>Fill</b> (edit mode only): constant, sequence around text, add text, expression, replace. Update filtered rows or update selected rows. A constant can be another field name, which copies that column. To write text that is exactly a field name, wrap it in single quotes. Sequence around text adds a number before or after existing text and keeps the original text. Width can be no padding, automatic, or a fixed width. Padding is kept only on text fields. A blank cell receives the number only. Add text changes existing text and leaves blanks alone. Expression uses a QGIS expression. Replace has three placements, defaulting to Standard, and the text written defaults to a constant. Standard changes only the matched text, including every match in one cell. Around the match inserts before or after it and keeps the original text. Whole field replaces the entire cell when it matches. What you write can be a fixed constant or an expression evaluated per feature. One box holds the three placements; rest on one to pick how it writes. Matching is case-sensitive and partial unless you turn on the whole-cell icon. Blank cells are skipped. An empty constant deletes the matched text.</li>
@@ -227,9 +205,8 @@ On a value-map field, the stored value stays the original code. You edit the des
 <li><b>Shortcuts</b>: one row per tool. Click the box and press a combination to record it; Backspace or Delete clears it. Shortcuts only respond inside the QGIS window; they are not system-global. A combination already used by another row, by a fixed in-table key (copy cells, cut, paste), or by another QGIS feature is refused, and the holder is named. When the attribute table is closed, pressing the shortcut in the QGIS main window opens the table first, then runs the tool. Clear all empties every recording at once.</li>
 <li><b>Parameters</b>:
 "Show selected features' line length": for line layers, the bottom center of the attribute-table window shows the total length of the selected features. Computed from geometry, never from a field. Off by default.
-"Filter follows the current field": on non-categorized layers, the Filter switches to the column you click (checked values reset to All); categorized layers stay on Category filter. On by default.
+"Filter follows the current field": on a non-categorized layer, while Filter is still All, the Filter switches to the column you click. After you check specific values, clicking another field no longer switches. Categorized layers stay on Category filter. On by default.
 "Quick filter value limit": how many distinct values the Filter box lists at most. When there are more, only the first ones show.
-"Line-direction check snap tolerance (m)": ends count as connected only within this distance. Default 0.6. The tolerance box in the line-direction window follows this value.
 "Column headers": Field name only (the name in the data source), Alias first (the alias or field-remark display name when there is one, otherwise the field name), or Alias and field name (two lines, default).
 "Default fill method (edit mode)": Remember last (default), or one of Const, Sequence around text, Add text around, Expression, Replace.</li>
 </ul>
@@ -247,29 +224,8 @@ Geometry types must match. The source and target cannot be the same layer. Diffe
 <li><b>Layers</b>: source on the first row, target on the second. Filter the lists by point, line, or polygon. The source can also be loaded from a vector file QGIS can open, or with "From clipboard": first use QGIS Edit → Copy Features in the source project, then click the button, pick the source CRS, and a temporary layer is created and selected as the source.</li>
 <li><b>Fields</b>: each row is a target field. Choose the source field on the right. Match same names fills unique pairs. Fuzzy match ignores spaces and underscores and fills a pair only when it is unique. Hide matched source fields removes a source field from the other lists after it is used. Turn that off to map one source field to several targets. Repeats are marked in red.</li>
 <li><b>Options</b>: copy only features selected on the source. When coordinate systems differ, reprojection to the target is on by default.</li>
-<li><b>Copy now</b> writes into the target edit buffer. Save the target layer edits to store them in the file.</li>
+<li><b>Copy now</b> writes into the target layer. If the target is editing, save and close editing first. Geometry is adapted to the target, so a shapefile can accept it.</li>
 <li><b>Save</b> keeps the field map on this computer for the next time you open this pair of layers.</li>
-</ul>
-""",
-    ),
-    (
-        "Line direction",
-        """
-<h3>What it does</h3>
-<p>Walk outward from every point of the start layer at once, follow connected lines, find lines whose digitizing direction faces the wrong way, and flip vertex order.
-There is no single picked start: after the category filter, however many points remain are all starts, and a line's direction is decided by the start nearest to it.
-Endpoints count as the same point only when they are close enough. A gap stops the walk. Attributes are not changed. Only vertex order is written into the edit buffer, and you save the layer yourself.</p>
-<p>The check reports one error kind only: a line that no start can reach. A line that simply ends is normal, not an error.</p>
-<h3>How to use</h3>
-<ul>
-<li><b>Open</b> from Line direction on the attribute-table toolbar.</li>
-<li><b>Snap tolerance</b> is in meters, default 0.6 (also changeable in Settings → Parameters). If A is near B and B is near C, all three endpoints are one point, even when A and C are farther apart than the tolerance. Be careful where endpoints are dense.</li>
-<li><b>Start layer</b> is a point layer. The button on the right filters by category. Categories that are unchecked in the legend are still listed. Check them to include them. However many points survive the filter all act as starts at the same time. A start that touches no line end is skipped and reported.</li>
-<li><b>Lines</b>: add at least one line layer. You can add several and filter each one. Along a line, the start side is the line start and the other side is the line end.</li>
-<li><b>Branches</b>: every line end is a junction. When the walk reaches a point where several lines leave, each one is followed outward, away from that point. Branches are not errors.</li>
-<li><b>Ends</b> are optional and only matter where lines form a loop: the loop is cut at the end, as if the lines did not connect there, and both sides run toward it. Where there is no loop an end is not needed and changes nothing; the walk passes through it. On a loop with no end, the nearer start wins and the line where both sides meet has no direction. That is a pseudo-loop: it is written to a temporary layer and left unchecked. Exactly one end, sitting on a junction, cuts the loop; check again to settle the direction. Several ends, or an end in the middle of a line rather than on a junction (six lines around a start, each with an end in the middle), do not pick a single cut. Those lines are written to a temporary layer too and are not treated as correct.</li>
-<li><b>After Start</b>: the result window stays on top and does not block the map. Reversed lines are checked by default. False loops are not. Flip checked reverses only the checked lines. A line with an open end, a line that never connected, or a line whose parts disagree is left alone.</li>
-<li><b>Temporary layers</b> mark reversed lines, pseudo-loops, and unsettled directions, turned on by default, so you can see them on the map. They remain after you close the result window. Remove them yourself if you do not need them.</li>
 </ul>
 """,
     ),

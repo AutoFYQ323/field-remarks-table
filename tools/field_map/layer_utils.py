@@ -34,10 +34,36 @@ def layer_matches_filter(layer, filter_mode):
     return layer_geometry_kind(layer) == filter_mode
 
 
-def layer_display_label(layer):
+def _feature_count(layer):
+    getters = []
+    try:
+        getters.append(lambda: layer.featureCount())
+    except Exception:
+        pass  # nosec B110
+    try:
+        provider = layer.dataProvider()
+    except Exception:
+        provider = None
+    if provider is not None:
+        getters.append(lambda: provider.featureCount())
+    for getter in getters:
+        try:
+            count = int(getter())
+        except Exception:
+            continue  # nosec B112
+        if count >= 0:
+            return count
+    return None
+
+
+def layer_display_label(layer, with_count=False):
     kind = tr(FILTER_LABELS.get(layer_geometry_kind(layer), "未知"))
+    name = layer.name()
+    if with_count:
+        count = _feature_count(layer)
+        name = "%s(%s)" % (name, count if count is not None else "?")
     return "{} [{} / {}]".format(
-        layer.name(),
+        name,
         QgsWkbTypes.displayString(layer.wkbType()),
         kind,
     )

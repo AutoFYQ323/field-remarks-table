@@ -1114,4 +1114,13 @@ TEXT = {
     '方向无法判断 {} 段：环上的终点不能唯一断开这个环。已写入临时图层，请在地图上查看。': '{} tronçons au sens indécis : les fins de la boucle ne donnent pas une coupure unique. Écrits dans une couche temporaire ; regardez-les sur la carte.',
     '方向无法判断': 'Sens indécis',
     '伪成环：两边不靠这条线也能从起点走到，分不出方向。已写入临时图层。': 'Fausse boucle : les deux côtés sont atteints depuis un départ sans cette ligne, le sens reste ouvert. Écrit dans une couche temporaire.',
+    '非分类图层且「筛选」仍是「全部」时，表格里点到哪一列，「筛选」就切到哪个字段。已经勾选具体值后，点其它字段不再切换。分类图层保持「分类筛选」不跟随。默认开。': 'Sur une couche non catégorisée, tant que le filtre est encore sur « Tout », il suit la colonne cliquée. Après avoir coché des valeurs précises, cliquer un autre champ ne change plus. Les couches catégorisées restent sur le filtre par catégorie. Activé par défaut.',
+    '图层尚未就绪，请稍后再打开。': "La couche n'est pas encore prête. Rouvrez-la dans un instant.",
+    '目标图层正在编辑。请先保存并关闭编辑，再复制。': "La couche cible est en édition. Enregistrez et fermez d'abord l'édition, puis copiez.",
+    '无法写入目标图层。请检查图层是否只读。': "Impossible d'écrire dans la couche cible. Vérifiez si elle est en lecture seule.",
+    '写入目标图层失败。': "L'écriture dans la couche cible a échoué.",
+    '全部-文件加载': 'Tout — depuis le fichier',
+    '仅点-文件加载': 'Points seulement — depuis le fichier',
+    '仅线-文件加载': 'Lignes seulement — depuis le fichier',
+    '仅面-文件加载': 'Polygones seulement — depuis le fichier',
 }

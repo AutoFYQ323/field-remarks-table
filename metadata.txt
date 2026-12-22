@@ -3,8 +3,8 @@ name=Field Remarks Table
 qgisMinimumVersion=3.28
 qgisMaximumVersion=4.99
 supportsQt6=True
-description=Field-remark packs, batch fill and replace, settings with shortcuts, field mapping from the clipboard, and multi-start line-direction check. QGIS 3.28 through 4.99
-version=1.18.11
+description=Field-remark packs, batch fill and replace, settings with shortcuts, and field mapping from a layer, a file, or the clipboard. QGIS 3.28 through 4.99
+version=1.18.12
 author=youyu
 email=jd_sys_xx@163.com
 about=Complementary attribute editor for vector layers. Does not replace the built-in Attribute Table (F6) or its default shortcut.
@@ -13,16 +13,21 @@ about=Complementary attribute editor for vector layers. Does not replace the bui
     - Batch fill: constants, sequence around text, add text, expressions, and replace (one box for Standard / Around the match / Whole field, then constant or expression)
     - Settings: toolbar order, per-tool shortcuts (refused if QGIS already uses them), and parameters such as filter-follows-column and selected line length
     - Field mapping copy from a project layer, a file, or the Copy Features clipboard (WKT/WKB, GeoJSON)
-    - Line-direction check: every filtered point on the start layer acts as a start; nearest start sets each line direction
+    - Line-direction check is on the Layers Panel Tools plugin
     Use: select a vector layer, open from the toolbar or Vector menu, edit in the plugin window; save and rollback use the layer edit buffer.
     QGIS 3.28 through 4.99 (Qt 5 and Qt 6). No extra Python packages. UI: 中文, English, Español, Français, العربية, Deutsch, 日本語, 한국어; first launch follows QGIS then system locale; unmatched locales use English.
 icon=icon.png
 category=Vector
-tags=attribute table, field remarks, aliases, editing, batch edit, line direction, field mapping
+tags=attribute table, field remarks, aliases, editing, batch edit, field mapping
 homepage=https://yuyouhui.online/tools/qgis/field-remarks-table/
 tracker=https://github.com/AutoFYQ323/field-remarks-table/issues
 repository=https://github.com/AutoFYQ323/field-remarks-table
-changelog=1.18.11
+changelog=1.18.12
+    - Filter: after you check values, clicking another field no longer switches the Filter field. Filter values follow the text filter, and the text filter follows the Filter
+    - Opening the table retries for a moment when the layer is not ready yet
+    - Field mapping copy follows Layers Panel Tools: shapefile ids, geometry adapt, source feature counts
+    - Line-direction check removed; it is on the Layers Panel Tools plugin
+    1.18.11
     - About lists each UI language in its own spelling: 中文, English, Español, Français, العربية, Deutsch, 日本語, 한국어
     - Line direction: every line end is a junction. When several lines leave one point, each flows outward; branches are never errors
     - Line direction: ends only matter on loops. A loop is cut at its end and both sides run toward it; ends off a loop change nothing. The result says how many ends cut a loop, and a pseudo-loop tells you to put an end there

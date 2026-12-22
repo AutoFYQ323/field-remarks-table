@@ -1115,4 +1115,13 @@ TEXT = {
     '方向无法判断 {} 段：环上的终点不能唯一断开这个环。已写入临时图层，请在地图上查看。': '{} Teile mit unklarer Richtung: die Enden der Schleife ergeben keine eindeutige Trennung. In einen temporären Layer geschrieben; auf der Karte ansehen.',
     '方向无法判断': 'Richtung unklar',
     '伪成环：两边不靠这条线也能从起点走到，分不出方向。已写入临时图层。': 'Falsche Schleife: beide Seiten sind ohne diese Linie vom Start erreichbar, die Richtung bleibt offen. In einen temporären Layer geschrieben.',
+    '非分类图层且「筛选」仍是「全部」时，表格里点到哪一列，「筛选」就切到哪个字段。已经勾选具体值后，点其它字段不再切换。分类图层保持「分类筛选」不跟随。默认开。': 'Auf nicht kategorisierten Layern folgt der Filter der angeklickten Spalte, solange er noch auf „Alle“ steht. Nach dem Anhaken bestimmter Werte wechselt ein Klick auf ein anderes Feld nicht mehr. Kategorisierte Layer bleiben auf dem Kategorienfilter. Standardmäßig ein.',
+    '图层尚未就绪，请稍后再打开。': 'Der Layer ist noch nicht bereit. Öffnen Sie ihn gleich noch einmal.',
+    '目标图层正在编辑。请先保存并关闭编辑，再复制。': 'Der Ziel-Layer wird bearbeitet. Zuerst speichern und die Bearbeitung schließen, dann kopieren.',
+    '无法写入目标图层。请检查图层是否只读。': 'In den Ziel-Layer kann nicht geschrieben werden. Prüfen Sie, ob er schreibgeschützt ist.',
+    '写入目标图层失败。': 'Schreiben in den Ziel-Layer fehlgeschlagen.',
+    '全部-文件加载': 'Alle — aus Datei',
+    '仅点-文件加载': 'Nur Punkte — aus Datei',
+    '仅线-文件加载': 'Nur Linien — aus Datei',
+    '仅面-文件加载': 'Nur Flächen — aus Datei',
 }

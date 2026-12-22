@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""German help. Five pages, same order as the Chinese and English help."""
+"""German help. Four pages, same order as the Chinese and English help."""
 
 PAGES = (
     (
@@ -8,7 +8,7 @@ PAGES = (
 <h3>Wozu sie dient</h3>
 <p>Diese Tabelle steht neben der QGIS-Attributtabelle. Sie ersetzt F6 nicht und belegt dessen Kürzel nicht.
 Ansehen und Bearbeiten eines Vektorlayers: sortieren, filtern, eine Spalte fixieren, Werte füllen, nach Kennung zurückkleben, exportieren.
-Feldbemerkungen, Einstellungen, Feldzuordnungskopie und Linienrichtung haben je eine eigene Seite.</p>
+Feldbemerkungen, Einstellungen und Feldzuordnungskopie haben je eine eigene Seite. Die Linienrichtungsprüfung liegt jetzt im Plugin Layers Panel Tools.</p>
 <h3>Bedienung</h3>
 <ul>
 <li><b>Öffnen</b> über die Werkzeugleiste, <b>Vektor → Field Remarks Table</b> oder das Kontextmenü des Layers. Zuerst in der Layerliste einen Vektorlayer wählen.</li>
@@ -20,7 +20,7 @@ Feldbemerkungen, Einstellungen, Feldzuordnungskopie und Linienrichtung haben je 
 <li><b>Rechtsklick auf den Spaltentitel</b>: Spalte kopieren, mit Kopf kopieren, für Rückeinfügen kopieren, zurückeinfügen, eindeutige Werte, Duplikate auswählen, Leerwerte auswählen, Bemerkungen bearbeiten. Die Rückeinfügen-Kopie trägt die Kennung in Spalte 1 (Kopf beginnt mit #fid); nur Spalte 2 bearbeiten. Geschrieben wird nach Kennung, nicht nach Zeilenposition. Datumsangaben werden als 2024-09-01 kopiert.</li>
 <li><b>Rechtsklick auf eine Zeilennummer</b>: angezeigte Zeilen wählen, z. B. 10-50, 1-20,35 oder 80- bis zur letzten Zeile.</li>
 <li><b>Spalte ziehen</b> ändert nur die Reihenfolge in diesem Fenster. Die Feldreihenfolge des Layers bleibt. Nach dem Schließen wird nichts gemerkt.</li>
-<li><b>Leiste oben, von links</b>: Anheften, Umfang, Fixieren, Kategorien-/Feldfilter, Textfilter. Eine blaue Pinnadel folgt dem aktuellen Layer der Legende, eine rote hält diese Tabelle fest. Umfang: alle Objekte, Auswahl, auf der Karte sichtbar (nach Verschieben/Zoomen nach ca. 500 ms aktualisiert) oder nur geänderte (in dieser Sitzung geändert oder neu, ungespeichert). Fixieren hält eine Spalte links und richtet die Zeilen aus. Der Filter hat zwei Listen: links Kategorie oder Feld, rechts Werte (ein Treffer genügt); das erste rechte Element „Alle“ fügt keinen Filter hinzu. Der Textfilter filtert beim Tippen nach etwa einer halben Sekunde. Beide Filter wirken zusammen.</li>
+<li><b>Leiste oben, von links</b>: Anheften, Umfang, Fixieren, Kategorien-/Feldfilter, Textfilter. Eine blaue Pinnadel folgt dem aktuellen Layer der Legende, eine rote hält diese Tabelle fest. Umfang: alle Objekte, Auswahl, auf der Karte sichtbar (nach Verschieben/Zoomen nach ca. 500 ms aktualisiert) oder nur geänderte (in dieser Sitzung geändert oder neu, ungespeichert). Fixieren hält eine Spalte links und richtet die Zeilen aus. Der Filter hat zwei Listen: links Kategorie oder Feld, rechts Werte (ein Treffer genügt); das erste rechte Element „Alle“ fügt keinen Filter hinzu. Der Textfilter filtert beim Tippen nach etwa einer halben Sekunde. Beide Filter wirken zusammen. Hat der Textfilter Inhalt, folgen Werteliste und Anzahl des Filters den gefilterten Zeilen. Nach dem Anhaken bestimmter Werte wechselt ein Klick auf ein anderes Feld den Filter nicht mehr.</li>
 <li><b>Ungespeicherte Änderungen</b> zeigen eine hellgelbe Zelle. Beim Schließen erscheint kein zusätzlicher Hinweis. Speichern und Zurückrollen bleiben bei QGIS.</li>
 <li><b>Wertprüfung</b> gilt für Handeingaben, Füllen, Schnelleingabe und Rückeinfügen. Was nicht ins Feld passt, wird übersprungen. Dezimalen in Ganzzahlern werden gerundet, zu langer Text wird vor dem Bestätigen aufgelistet. Ausdrucksfelder und nicht editierbare Verbindungen sind schreibgeschützt.</li>
 <li><b>Füllen</b> (nur im Bearbeitungsmodus): Konstante, Nummerierung um Text, Text davor/danach, Ausdruck, Ersetzen. Aktualisiert gefilterte Zeilen oder die Auswahl. Eine Konstante kann ein anderer Feldname sein und kopiert dann diese Spalte. Text, der genau einem Feldnamen entspricht, in einfache Anführungszeichen setzen. Die Nummerierung setzt vor oder hinter den vorhandenen Text (eine Seite); der Text bleibt. Stellen: ohne Nullen, automatisch oder fest; führende Nullen bleiben nur auf Textfeldern. Leere Zellen bekommen nur die Nummer. Text davor/danach ändert nur vorhandenen Text. Der Ausdruck ist ein QGIS-Ausdruck. Ersetzen hat drei Arten und steht standardmäßig auf Standard plus Konstante. Standard ändert nur den Treffer, auch mehrfach in einer Zelle. Um den Treffer fügt davor oder danach ein und lässt den Text stehen. Ganzes Feld ersetzt die ganze Zelle, sobald sie trifft. Geschrieben wird eine Konstante oder ein Ausdruck je Objekt. Die drei Arten stehen in einem Feld. Groß/klein zählt, die Suche ist teilweise, außer Sie schalten das Symbol Ganze Zelle ein. Leere Zellen bleiben außen vor. Eine leere Konstante löscht den Treffer.</li>
@@ -90,9 +90,8 @@ Bei einer Wertzuordnung bleibt der gespeicherte Wert der ursprüngliche Code; hi
 <li><b>Tastenkürzel</b>: eine Zeile je Werkzeug. In das Feld klicken und die Kombination drücken; Rücktaste oder Entf löscht. Die Kürzel wirken nur innerhalb des QGIS-Fensters, nicht systemweit. Eine bereits von einer anderen Zeile, von festen In-Table-Tasten (Zellen kopieren, Ausschneiden, Einfügen) oder von einer anderen QGIS-Funktion belegte Kombination wird abgelehnt, und der Inhaber wird genannt. Bei geschlossener Tabelle öffnet der Druck im QGIS-Hauptfenster zuerst die Tabelle und führt dann das Werkzeug aus. „Alle löschen“ leert alles auf einmal.</li>
 <li><b>Parameter</b>:
 „Linienlänge der Auswahl zeigen“: bei Linienlayern zeigt die Mitte unten des Tabellenfensters die Gesamtlänge der gewählten Objekte. Aus der Geometrie berechnet, nie aus einem Feld. Standardmäßig aus.
-„Filter folgt dem aktuellen Feld“: auf nicht kategorisierten Layern wechselt der Filter zur angeklickten Spalte (markierte Werte springen auf „Alle“); kategorisierte Layer bleiben beim Kategorienfilter. Standardmäßig ein.
+„Filter folgt dem aktuellen Feld“: auf nicht kategorisierten Layern, solange der Filter noch auf „Alle“ steht, wechselt er zur angeklickten Spalte. Nach dem Anhaken bestimmter Werte wechselt ein Klick auf ein anderes Feld nicht mehr. Kategorisierte Layer bleiben beim Kategorienfilter. Standardmäßig ein.
 „Wert-Obergrenze des Schnellfilters“: wie viele verschiedene Werte die Filterliste höchstens zeigt; bei mehr nur die ersten.
-„Einrasttoleranz der Linienrichtungsprüfung (m)“: Enden zählen nur innerhalb dieser Distanz als verbunden, Standard 0.6. Das Toleranzfeld im Richtungsfenster folgt diesem Wert.
 „Spaltenköpfe“: Nur Feldname (der Name in der Datenquelle), Alias zuerst (Alias oder Anzeigename aus der Feldbemerkung, falls vorhanden, sonst der Feldname) oder Alias und Feldname (zweizeilig, Standard).
 „Standard-Füllmethode (Bearbeitungsmodus)“: Letzte merken (Standard) oder eine von Konstante, Nummerierung um Text, Text davor/danach, Ausdruck, Ersetzen.</li>
 </ul>
@@ -110,29 +109,8 @@ Geometrietypen müssen passen. Quelle und Ziel dürfen nicht derselbe Layer sein
 <li><b>Layer</b>: oben Quelle, unten Ziel. Listen nach Punkt, Linie oder Polygon filtern. Die Quelle lässt sich aus einer Vektordatei laden oder mit „Aus Zwischenablage laden“: zuerst im Quellprojekt QGIS Bearbeiten → Objekte kopieren, dann den Knopf drücken, das Quell-KRS wählen — es entsteht ein temporärer Layer, der sofort Quelle ist.</li>
 <li><b>Felder</b>: jede Zeile ist ein Zielfeld, rechts das Quellfeld. „Nach Namen zuordnen“ füllt eindeutige Paare. Die unscharfe Zuordnung ignoriert Leerzeichen und Unterstriche und füllt nur eindeutige Paare. „Zugeordnete Quellfelder ausblenden“ entfernt verbrauchte Quellfelder aus den übrigen Zeilen; aus erlaubt dasselbe Quellfeld mehrfach, Wiederholungen werden rot markiert.</li>
 <li><b>Optionen</b>: nur die im Quell-Layer gewählten Objekte kopieren; bei abweichenden Koordinatensystemen ist die Umprojektion aufs Ziel standardmäßig an.</li>
-<li><b>Jetzt kopieren</b> schreibt in den Bearbeitungspuffer des Ziels. Zum Speichern die Ziel-Layer-Bearbeitung abschließen.</li>
+<li><b>Jetzt kopieren</b> schreibt in den Ziel-Layer. Ist das Ziel in Bearbeitung, zuerst speichern und die Bearbeitung schließen. Die Geometrie wird ans Ziel angepasst, damit auch ein Shapefile sie aufnimmt.</li>
 <li><b>Speichern</b> bewahrt die Zuordnung für dieses Layerpaar lokal auf.</li>
-</ul>
-""",
-    ),
-    (
-        "Linienrichtung",
-        """
-<h3>Wozu sie dient</h3>
-<p>Der Lauf geht gleichzeitig von jedem Punkt des Start-Layers nach außen, folgt verbundenen Linien, findet die in falscher Richtung digitalisierten und kann die Knotenreihenfolge umdrehen.
-Es wird kein einzelner Start gewählt: Nach dem Kategorienfilter sind alle verbleibenden Punkte Starts, und die Richtung einer Linie bestimmt der nächstgelegene Start.
-Endpunkte gelten nur bei ausreichender Nähe als gleich. Eine Lücke stoppt den Lauf. Attribute bleiben unberührt; nur die Knotenreihenfolge geht in den Bearbeitungspuffer, gespeichert wird selbst.</p>
-<p>Die Prüfung meldet nur eine Fehlerart: eine Linie, die kein Start erreicht. Eine einfach endende Linie ist normal und kein Fehler.</p>
-<h3>Bedienung</h3>
-<ul>
-<li><b>Öffnen</b> über die Linienrichtung in der Leiste.</li>
-<li><b>Einrasttoleranz</b> in Metern, Standard 0.6 (auch unter Einstellungen → Parameter). Liegt A nahe B und B nahe C, sind alle drei Enden ein Punkt, selbst wenn A und C weiter als die Toleranz auseinanderliegen. Vorsicht bei dichten Endpunkten.</li>
-<li><b>Start-Layer</b>: ein Punkt-Layer. Der Knopf rechts filtert nach Kategorie; auch in der Legende abgeschaltete Kategorien erscheinen und lassen sich anhaken. Jeder Punkt, der den Filter übersteht, wirkt gleichzeitig als Start. Ein Start ohne Linienkontakt wird übersprungen und im Ergebnis genannt.</li>
-<li><b>Linien</b>: mindestens ein Linien-Layer, mehrere möglich, jede mit eigenem Kategorienfilter. Entlang einer Linie ist die Startseite der Linienanfang, die andere das Linienende.</li>
-<li><b>Verzweigungen</b>: Jedes Linienende ist ein Knoten. Erreicht der Lauf einen Punkt, von dem mehrere Linien abgehen, wird jede nach außen verfolgt, weg von diesem Punkt. Verzweigungen sind keine Fehler.</li>
-<li><b>Enden</b> sind optional und wirken nur, wo Linien eine Schleife bilden: Die Schleife wird am Ende getrennt, als wären die Linien dort nicht verbunden, und beide Seiten laufen darauf zu. Ohne Schleife braucht es kein Ende und es ändert nichts; der Lauf geht hindurch. Auf einer Schleife ohne Ende gewinnt der nähere Start, und die Linie, an der sich beide Seiten treffen, hat keine Richtung: eine falsche Schleife, in einen temporären Layer geschrieben und in der Tabelle nicht angehakt. Genau ein Ende auf einem Knoten trennt die Schleife. Mehrere Enden, oder ein Ende mitten auf einer Linie statt auf einem Knoten (sechs Linien um den Start, jede mit einem Ende in der Mitte), ergeben keine eindeutige Trennung: diese Linien werden ebenfalls in einen temporären Layer geschrieben und nicht als richtig behandelt.</li>
-<li><b>Nach dem Start</b>: das Ergebnisfenster bleibt oben und verdeckt die Karte nicht. Verkehrte Linien starten angehakt, falsche Schleifen nicht. „Aktivierte umdrehen“ dreht nur Angehakte. Linien mit offenem Ende, nie erreichte oder widersprüchliche bleiben liegen.</li>
-<li><b>Temporäre Layer</b> markieren verkehrte Linien, falsche Schleifen und unklare Richtungen, standardmäßig sichtbar, für die Karte. Sie überleben das Fenster und lassen sich bei Bedarf selbst entfernen.</li>
 </ul>
 """,
     ),

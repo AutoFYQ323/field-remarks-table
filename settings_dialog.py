@@ -14,7 +14,6 @@ from qgis.PyQt.QtWidgets import (
     QCheckBox,
     QDialog,
     QDialogButtonBox,
-    QDoubleSpinBox,
     QGridLayout,
     QHBoxLayout,
     QKeySequenceEdit,
@@ -322,8 +321,8 @@ class ParamsPage(QWidget):
 
         self.chk_filter_follow = QCheckBox(tr("筛选跟随所选字段"))
         self.chk_filter_follow.setToolTip(
-            tr("非分类图层时，表格里点到哪一列，「筛选」就切到哪个字段（已勾选的值重置为「全部」）。"
-               "分类图层保持「分类筛选」不跟随。默认开。")
+            tr("非分类图层且「筛选」仍是「全部」时，表格里点到哪一列，「筛选」就切到哪个字段。"
+               "已经勾选具体值后，点其它字段不再切换。分类图层保持「分类筛选」不跟随。默认开。")
         )
         self.chk_filter_follow.setChecked(settings.load_filter_follow_field())
         layout.addWidget(self.chk_filter_follow)
@@ -339,21 +338,6 @@ class ParamsPage(QWidget):
         row_limit.addWidget(self.spin_limit)
         row_limit.addStretch()
         layout.addLayout(row_limit)
-
-        row_tol = QHBoxLayout()
-        lbl_tol = QLabel(tr("线方向检查吸附容差（米）"))
-        lbl_tol.setToolTip(
-            tr("线方向检查：端点距离不超过这个值才算接上。0.6 是默认。")
-        )
-        self.spin_tol = QDoubleSpinBox()
-        self.spin_tol.setRange(0.01, 1000.0)
-        self.spin_tol.setDecimals(2)
-        self.spin_tol.setSingleStep(0.1)
-        self.spin_tol.setValue(settings.load_line_dir_tolerance())
-        row_tol.addWidget(lbl_tol)
-        row_tol.addWidget(self.spin_tol)
-        row_tol.addStretch()
-        layout.addLayout(row_tol)
 
         row_header = QHBoxLayout()
         lbl_header = QLabel(tr("列标题显示"))
@@ -409,7 +393,6 @@ class ParamsPage(QWidget):
         s.save_show_line_length(self.chk_line_length.isChecked())
         s.save_filter_follow_field(self.chk_filter_follow.isChecked())
         s.save_quick_value_limit(self.spin_limit.value())
-        s.save_line_dir_tolerance(self.spin_tol.value())
         s.save_header_mode(self.cmb_header.currentData())
         s.save_fill_mode_default(self.cmb_fill_default.currentData())
 

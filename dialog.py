@@ -488,7 +488,6 @@ DEFAULT_TOOLBAR_ORDER = [
     "sep2",
     "export_csv",
     "field_map",
-    "line_dir",
     "sep5",
     "zoom",
     "fields",
@@ -693,6 +692,9 @@ class _FitLabel(QLabel):
         self._full = "" if text is None else str(text)
         self._html = ""
         self._refit()
+
+    def clear(self):
+        self.setText("")
 
     def set_markup(self, plain, html):
         self._full = "" if plain is None else str(plain)
@@ -1011,12 +1013,6 @@ class AttributeTableDialog(QDialog):
                 "plugin:field_map_24.png",
                 False,
             ),
-            "line_dir": (
-                "线方向检查",
-                self._open_line_dir,
-                "plugin:line_dir_24.png",
-                False,
-            ),
         }
         return {key: (tr(spec[0]), spec[1], spec[2], spec[3]) for key, spec in raw.items()}
 
@@ -1056,11 +1052,6 @@ class AttributeTableDialog(QDialog):
         from .tools.field_map_dialog import FieldMapDialog
 
         FieldMapDialog.open_for(self.iface, self)
-
-    def _open_line_dir(self, *_args):
-        from .tools.line_dir_dialog import LineDirDialog
-
-        LineDirDialog.open_for(self.iface, self)
 
     def _on_ui_language_changed(self, *_args):
         self._rebuild_toolbar()
@@ -1249,11 +1240,6 @@ class AttributeTableDialog(QDialog):
             else:
                 order.append("language")
             seen.add("language")
-        if "field_map" in order:
-            insert_at = order.index("field_map") + 1
-            if "line_dir" in known and "line_dir" not in seen:
-                order.insert(insert_at, "line_dir")
-                seen.add("line_dir")
         for tid in DEFAULT_TOOLBAR_ORDER:
             if tid.startswith("sep"):
                 continue
@@ -2284,7 +2270,10 @@ class AttributeTableDialog(QDialog):
     def _on_current_layer_changed(self, layer):
         if self._pin_layer:
             return
-        self.set_layer(layer)
+        try:
+            self.set_layer(layer)
+        except RuntimeError:
+            return
 
     def _on_layers_removed(self, layer_ids):
         if self._layer is not None and self._layer.id() in layer_ids:
@@ -2303,6 +2292,16 @@ class AttributeTableDialog(QDialog):
             not hasattr(layer, "type") or layer.type() != QgsMapLayer.LayerType.VectorLayer
         ):
             layer = None
+
+        if layer is not None:
+            try:
+                ready = bool(layer.isValid())
+                if ready:
+                    layer.fields()
+            except Exception:
+                ready = False
+            if not ready:
+                raise RuntimeError("layer not ready")
 
         self._layer = layer
         self._update_window_title()
@@ -2323,7 +2322,10 @@ class AttributeTableDialog(QDialog):
             self._update_status()
             return
 
-        self._all_field_names = [f.name() for f in layer.fields()]
+        try:
+            self._all_field_names = [f.name() for f in layer.fields()]
+        except Exception:
+            raise RuntimeError("layer not ready")
         # Always start fresh: layer native field order, no freeze
         self._visible_fields = list(self._all_field_names)
         self._freeze_field = ""
@@ -2436,17 +2438,8 @@ class AttributeTableDialog(QDialog):
         seen = {}
         blank_count = 0
         truncated = False
-        req = (
-            QgsFeatureRequest()
-            .setFlags(QgsFeatureRequest.Flag.NoGeometry)
-            .setSubsetOfAttributes([field_idx])
-        )
         try:
-            features = layer.getFeatures(req)
-        except Exception:
-            return [], False
-        try:
-            feature_iter = iter(features)
+            feature_iter = self.model.iter_scope_text_features()
         except Exception:
             return [], False
         while True:
@@ -2498,12 +2491,29 @@ class AttributeTableDialog(QDialog):
         expr = (expression or "").strip()
         if layer is None or not expr:
             return 0
-        request = QgsFeatureRequest().setFlags(QgsFeatureRequest.Flag.NoGeometry)
         try:
-            request.setFilterExpression(expr)
-            return sum(1 for _feat in layer.getFeatures(request))
+            qgs_expr = QgsExpression(expr)
+            if qgs_expr.hasParserError():
+                return 0
+            context = QgsExpressionContext()
+            context.appendScope(QgsExpressionContextUtils.globalScope())
+            context.appendScope(QgsExpressionContextUtils.projectScope(QgsProject.instance()))
+            context.appendScope(QgsExpressionContextUtils.layerScope(layer))
         except Exception:
-            return 0  # nosec B110
+            return 0
+        count = 0
+        try:
+            features = self.model.iter_scope_text_features()
+        except Exception:
+            return 0
+        for feat in features:
+            try:
+                context.setFeature(feat)
+                if qgs_expr.evaluate(context):
+                    count += 1
+            except Exception:
+                continue  # nosec B112
+        return count
 
     def _on_quick_mode_changed(self, _index):
         self._fill_quick_values(set())
@@ -2689,6 +2699,7 @@ class AttributeTableDialog(QDialog):
     def _on_scope_changed(self, _index):
         self._update_canvas_extent_watch()
         self._apply_scope_now()
+        self._refresh_quick_values_keep()
         self._update_row_header_width()
         if self.model.sort_field():
             self._refresh_column_stats(self.model.sort_field())
@@ -2757,6 +2768,7 @@ class AttributeTableDialog(QDialog):
         if rect is not None and last is not None and rect == last:
             return
         self._apply_scope_now()
+        self._refresh_quick_values_keep()
         self._update_row_header_width()
         if self.model.sort_field():
             self._refresh_column_stats(self.model.sort_field())
@@ -2779,6 +2791,7 @@ class AttributeTableDialog(QDialog):
                 self.cmb_quick_filter.expression(), reload_now=False
             )
         self.model.set_text_filter(self.ed_text.text(), field_name=field_name)
+        self._refresh_quick_values_keep()
         self._update_row_header_width()
         # keep stats for current sort field
         if self.model.sort_field():
@@ -3012,6 +3025,13 @@ class AttributeTableDialog(QDialog):
             return
         idx = combo.findData(field_name)
         if idx < 0 or idx == combo.currentIndex():
+            return
+        # Specific checked values lock the Filter field. Clicking another
+        # column then only moves the fill target, so the table does not jump.
+        try:
+            if self.cmb_quick_filter.checked_payloads():
+                return
+        except Exception:
             return
         combo.setCurrentIndex(idx)
 
@@ -3660,6 +3680,7 @@ class AttributeTableDialog(QDialog):
         if self._current_scope_mode() != "selected":
             return
         self._apply_scope_now()
+        self._refresh_quick_values_keep()
         self._sync_selection_from_layer()
         self._update_row_header_width()
         self._update_status()

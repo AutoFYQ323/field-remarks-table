@@ -793,4 +793,13 @@ EXTRA = {
     '方向无法判断 {} 段：环上的终点不能唯一断开这个环。已写入临时图层，请在地图上查看。': '{} parts with unsettled direction: the ends on the loop do not give a single cut. Written to a temporary layer; look at them on the map.',
     '方向无法判断': 'Direction unsettled',
     '伪成环：两边不靠这条线也能从起点走到，分不出方向。已写入临时图层。': 'Pseudo-loop: both sides are reached from a start without this line, so the direction is open. Written to a temporary layer.',
+    '非分类图层且「筛选」仍是「全部」时，表格里点到哪一列，「筛选」就切到哪个字段。已经勾选具体值后，点其它字段不再切换。分类图层保持「分类筛选」不跟随。默认开。': 'On a non-categorized layer, while Filter is still All, the Filter switches to the column you click. After you check specific values, clicking another field no longer switches. Categorized layers stay on Category filter. On by default.',
+    '图层尚未就绪，请稍后再打开。': 'The layer is not ready yet. Open it again in a moment.',
+    '目标图层正在编辑。请先保存并关闭编辑，再复制。': 'The target layer is editing. Save and close editing first, then copy.',
+    '无法写入目标图层。请检查图层是否只读。': 'Cannot write to the target layer. Check whether it is read-only.',
+    '写入目标图层失败。': 'Writing to the target layer failed.',
+    '全部-文件加载': 'All — from file',
+    '仅点-文件加载': 'Points only — from file',
+    '仅线-文件加载': 'Lines only — from file',
+    '仅面-文件加载': 'Polygons only — from file',
 }

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Spanish help. Five pages, same order as the Chinese and English help."""
+"""Spanish help. Four pages, same order as the Chinese and English help."""
 
 PAGES = (
     (
@@ -8,7 +8,7 @@ PAGES = (
 <h3>Qué hace</h3>
 <p>Es una tabla junto a la tabla de atributos de QGIS. No sustituye F6 ni usa su atajo.
 Sirve para ver y editar una capa vectorial: ordenar, filtrar, fijar una columna, rellenar valores, pegar por identificador y exportar.
-Las notas de campos, los ajustes, la copia de campos y la dirección de líneas tienen cada una su página.</p>
+Las notas de campos, los ajustes y la copia de campos tienen cada una su página. El control de dirección de líneas está ahora en el complemento Layers Panel Tools.</p>
 <h3>Cómo se usa</h3>
 <ul>
 <li><b>Abrir</b>: botón de la barra, <b>Vectorial → Field Remarks Table</b>, o el menú contextual de la capa. Primero seleccione una capa vectorial en el panel de capas.</li>
@@ -20,7 +20,7 @@ Las notas de campos, los ajustes, la copia de campos y la dirección de líneas 
 <li><b>Clic derecho en el título</b>: copiar la columna, copiar con encabezado, copiar para devolver, pegar en la columna, valores únicos, seleccionar duplicados, seleccionar vacíos o editar notas. La copia para devolver lleva el identificador en la columna 1 (el encabezado empieza por #fid). Solo se edita la columna 2. Se escribe por identificador, no por posición. Las fechas se copian como 2024-09-01.</li>
 <li><b>Clic derecho en el número de fila</b>: selecciona filas visibles, por ejemplo 10-50, 1-20,35 o 80- hasta la última.</li>
 <li><b>Arrastrar una columna</b> solo cambia el orden en esta ventana. El orden de campos de la capa no cambia. Al cerrar no se recuerda.</li>
-<li><b>Barra superior, de izquierda a derecha</b>: fijar, ámbito, congelar, filtro de categoría o campo, filtro de texto. El pin azul sigue la capa actual de la leyenda. El pin rojo mantiene esta capa. El ámbito puede ser todos los elementos, la selección, lo visible en el mapa o lo modificado en esta edición. Congelar deja una columna a la izquierda y alinea las filas. El filtro tiene dos listas: categoría o campo a la izquierda, y valores a la derecha (basta uno marcado). El primer valor de la derecha, Todos, no añade filtro. El texto filtra al escribir, tras medio segundo. Los dos filtros actúan a la vez.</li>
+<li><b>Barra superior, de izquierda a derecha</b>: fijar, ámbito, congelar, filtro de categoría o campo, filtro de texto. El pin azul sigue la capa actual de la leyenda. El pin rojo mantiene esta capa. El ámbito puede ser todos los elementos, la selección, lo visible en el mapa o lo modificado en esta edición. Congelar deja una columna a la izquierda y alinea las filas. El filtro tiene dos listas: categoría o campo a la izquierda, y valores a la derecha (basta uno marcado). El primer valor de la derecha, Todos, no añade filtro. El texto filtra al escribir, tras medio segundo. Los dos filtros actúan a la vez. Si el filtro de texto tiene contenido, la lista y el recuento de Filtrar siguen las filas filtradas. Tras marcar valores concretos, pulsar otro campo ya no cambia el campo de Filtrar.</li>
 <li><b>Cambios sin guardar</b>: la celda queda en amarillo claro. Cerrar la ventana no pregunta otra vez. Guardar y deshacer siguen en QGIS.</li>
 <li><b>Comprobación al escribir</b>: edición manual, relleno, inserción rápida y pegado se comprueban según el tipo de campo. Lo que no cabe se omite. Un decimal en un entero se redondea. Un texto demasiado largo se lista antes de confirmar. Los campos de expresión y las uniones no editables son de solo lectura.</li>
 <li><b>Relleno</b> (solo en edición): constante, número alrededor del texto, texto añadido, expresión y reemplazo. Puede actualizar las filas filtradas o la selección. Una constante puede ser el nombre de otro campo, y entonces se copia esa columna. Para escribir un texto igual al nombre de un campo, póngalo entre comillas simples. El número alrededor del texto se pone delante o detrás y conserva el texto. El ancho puede ser sin ceros, automático o fijo. Los ceros solo se guardan en campos de texto. Una celda vacía recibe solo el número. El texto añadido solo cambia lo que ya tiene texto. La expresión es una expresión de QGIS. El reemplazo tiene tres modos y, por defecto, es estándar con una constante. Estándar cambia solo el texto encontrado, todas las veces en la celda. Alrededor del hallazgo inserta antes o después y conserva el original. Campo completo sustituye toda la celda si hay coincidencia. Se puede escribir una constante o una expresión por elemento. Las tres formas están en una casilla. Distingue mayúsculas y es parcial, salvo que encienda el icono de coincidencia completa. Las celdas vacías no entran. Una constante vacía borra el texto encontrado.</li>
@@ -90,9 +90,8 @@ En un campo con mapa de valores, el valor guardado sigue siendo el código. Aqu�
 <li><b>Atajos</b>: una fila por herramienta. Pulse en la casilla y presione una combinación para grabarla; Retroceso o Supr la borra. Solo responden dentro de la ventana de QGIS; no son globales. Una combinación ya usada por otra fila, por una tecla fija de la tabla (copiar celdas, cortar, pegar) o por otra función de QGIS se rechaza y se dice quién la ocupa. Con la tabla cerrada, pulsar el atajo en la ventana principal de QGIS abre primero la tabla y luego ejecuta la herramienta. Borrar todo vacía todas las grabaciones.</li>
 <li><b>Parámetros</b>:
 «Mostrar la longitud de línea de las entidades seleccionadas»: en capas de líneas, el centro inferior de la ventana de la tabla muestra la longitud total de las entidades seleccionadas. Se calcula desde la geometría, nunca desde un campo. Desactivado por defecto.
-«El filtro sigue el campo actual»: en capas no categorizadas, la Filtración cambia a la columna que pulse (los valores marcados vuelven a Todos); las capas categorizadas se quedan en el filtro por categoría. Activado por defecto.
+«El filtro sigue el campo actual»: en capas no categorizadas, mientras Filtrar sigue en Todos, cambia a la columna que pulse. Tras marcar valores concretos, pulsar otro campo ya no cambia. Las capas categorizadas se quedan en el filtro por categoría. Activado por defecto.
 «Límite de valores del filtro rápido»: cuántos valores distintos lista la caja de Filtrar como máximo. Si hay más, solo se muestran los primeros.
-«Tolerancia de ajuste del control de dirección (m)»: los extremos solo cuentan como conectados dentro de esta distancia. El valor por defecto es 0.6. La casilla de tolerancia de la ventana de dirección sigue este valor.
 «Encabezados de columna»: Solo nombre de campo (el nombre de la fuente de datos), Alias primero (el alias o el nombre visible de la nota de campo si existe; si no, el nombre del campo) o Alias y nombre de campo (dos líneas, por defecto).
 «Método de relleno por defecto (edición)»: Recordar el último (por defecto) o uno de Constante, Número alrededor del texto, Añadir texto, Expresión, Reemplazar.</li>
 </ul>
@@ -110,29 +109,8 @@ Los tipos de geometría deben coincidir. Origen y destino no pueden ser la misma
 <li><b>Capas</b>: origen en la primera fila, destino en la segunda. Filtre las listas por punto, línea o polígono. El origen puede cargarse desde un archivo vectorial que QGIS abra, o con «Cargar del portapapeles»: primero use en el proyecto origen Editar → Copiar entidades de QGIS, luego pulse el botón, elija el CRS de origen y se crea una capa temporal que queda como origen.</li>
 <li><b>Campos</b>: cada fila es un campo de destino. Elija el campo de origen a la derecha. Emparejar nombres iguales rellena las parejas únicas. El emparejamiento aproximado ignora espacios y guiones bajos, y solo rellena si la pareja es única. Ocultar campos de origen ya usados los quita de las otras listas. Desactívelo para asignar un mismo origen a varios destinos. Las repeticiones se marcan en rojo.</li>
 <li><b>Opciones</b>: copiar solo los elementos seleccionados en el origen. Si los sistemas de coordenadas difieren, la reproyección al destino está activada por defecto.</li>
-<li><b>Copiar ahora</b> escribe en el búfer de edición del destino. Guarde las ediciones del destino para que queden en el archivo.</li>
+<li><b>Copiar ahora</b> escribe en la capa de destino. Si el destino está en edición, guarde y cierre la edición primero. La geometría se adapta al destino, así que un shapefile puede aceptarla.</li>
 <li><b>Guardar</b> conserva el mapa de campos en este equipo para la próxima vez que abra este par de capas.</li>
-</ul>
-""",
-    ),
-    (
-        "Dirección de líneas",
-        """
-<h3>Qué hace</h3>
-<p>El recorrido sale a la vez desde todos los puntos de la capa de inicio, sigue las líneas conectadas, encuentra las que están digitalizadas al revés y les da la vuelta al orden de vértices.
-Ya no hay que elegir un solo inicio: tras el filtro de categoría, los puntos que queden son todos inicios, y la dirección de una línea la decide el inicio más cercano.
-Dos extremos cuentan como el mismo punto solo si están bastante cerca. Un hueco detiene el recorrido. Los atributos no cambian. Solo se escribe el orden de vértices en el búfer de edición, y usted guarda la capa.</p>
-<p>El chequeo solo reporta un tipo de error: una línea a la que ningún inicio llega. Que una línea simplemente termine es normal, no un error.</p>
-<h3>Cómo se usa</h3>
-<ul>
-<li><b>Abrir</b> desde Dirección de líneas en la barra de la tabla.</li>
-<li><b>Tolerancia de ajuste</b>, en metros, 0.6 por defecto (también cambiable en Ajustes → Parámetros). Si A está cerca de B y B cerca de C, los tres extremos son un punto, aunque A y C estén más lejos que la tolerancia. Tenga cuidado donde los extremos están muy juntos.</li>
-<li><b>Capa de inicio</b>: una capa de puntos. El botón de la derecha filtra por categoría. Las categorías apagadas en la leyenda también se listan; márquelas para incluirlas. Los puntos que superen el filtro actúan todos como inicios a la vez. Un inicio que no toque ninguna línea se omite y se indica en el resultado.</li>
-<li><b>Líneas</b>: añada al menos una capa de líneas. Puede añadir varias y filtrar cada una. A lo largo de una línea, el lado de inicio es el comienzo de la línea y el otro lado es el final.</li>
-<li><b>Ramas</b>: cada extremo de línea es un nudo. Cuando el recorrido llega a un punto del que salen varias líneas, sigue cada una hacia fuera, alejándose de ese punto. Las ramas no son errores.</li>
-<li><b>Finales</b>, opcionales, que solo cuentan donde las líneas forman un bucle: el bucle se corta en el final, como si las líneas no se unieran ahí, y ambos lados van hacia él. Donde no hay bucle no hace falta final y no cambia nada; el recorrido pasa por él. En un bucle sin final gana el inicio más cercano y la línea donde se encuentran ambos lados no tiene dirección: es un falso bucle, se escribe en una capa temporal y queda sin marcar. Exactamente un final, sobre un nudo, corta el bucle. Varios finales, o un final en medio de una línea y no en un nudo (seis líneas alrededor del inicio, cada una con un final en el medio), no eligen un corte único: esas líneas también van a una capa temporal y no se dan por correctas.</li>
-<li><b>Después de Inicio</b>: la ventana de resultados queda encima y no tapa el mapa. Las líneas invertidas empiezan marcadas. Los falsos bucles no. Invertir marcadas solo da la vuelta a las marcadas. Una línea con un extremo abierto, una que nunca se conectó o una cuyas partes no coinciden se deja quieta.</li>
-<li><b>Capas temporales</b>: marcan líneas invertidas, falsos bucles y direcciones sin decidir, visibles por defecto, para verlos en el mapa. Siguen ahí al cerrar la ventana de resultados. Quítelas usted si no las necesita.</li>
 </ul>
 """,
     ),

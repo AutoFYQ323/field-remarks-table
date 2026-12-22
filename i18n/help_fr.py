@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""French help. Five pages, same order as the Chinese and English help."""
+"""French help. Four pages, same order as the Chinese and English help."""
 
 PAGES = (
     (
@@ -8,7 +8,7 @@ PAGES = (
 <h3>Rôle</h3>
 <p>C'est une table à côté de la table attributaire de QGIS. Elle ne remplace pas F6 et n'utilise pas son raccourci.
 Elle sert à voir et modifier une couche vecteur : trier, filtrer, figer une colonne, remplir des valeurs, coller par identifiant et exporter.
-Les remarques de champs, les réglages, la copie de champs et le sens des lignes ont chacun leur page.</p>
+Les remarques de champs, les réglages et la copie de champs ont chacun leur page. Le contrôle du sens des lignes est maintenant dans le module Layers Panel Tools.</p>
 <h3>Mode d'emploi</h3>
 <ul>
 <li><b>Ouvrir</b> : bouton de la barre, <b>Vecteur → Field Remarks Table</b>, ou le menu contextuel de la couche. Sélectionnez d'abord une couche vecteur dans le panneau des couches.</li>
@@ -20,7 +20,7 @@ Les remarques de champs, les réglages, la copie de champs et le sens des lignes
 <li><b>Clic droit sur l'en-tête</b> : copier la colonne, copier avec l'en-tête, copier pour recoller, recoller, valeurs uniques, sélectionner les doublons, sélectionner les vides, ou modifier les remarques. La copie aller-retour met l'identifiant en colonne 1 (l'en-tête commence par #fid). On ne modifie que la colonne 2. L'écriture se fait par identifiant, pas par position. Les dates sont copiées comme 2024-09-01.</li>
 <li><b>Clic droit sur le numéro de ligne</b> : sélectionne les lignes affichées, par exemple 10-50, 1-20,35 ou 80- jusqu'à la dernière.</li>
 <li><b>Glisser une colonne</b> ne change l'ordre que dans cette fenêtre. L'ordre des champs de la couche ne change pas. Il n'est pas gardé à la fermeture.</li>
-<li><b>Barre du haut, de gauche à droite</b> : épingler, emprise, figer, filtre de catégorie ou de champ, filtre de texte. L'épingle bleue suit la couche actuelle de la légende. L'épingle rouge garde cette couche. L'emprise peut être toutes les entités, la sélection, le visible sur la carte, ou le modifié dans cette session. Figer garde une colonne à gauche et aligne les lignes. Le filtre a deux listes : catégorie ou champ à gauche, valeurs à droite (une valeur cochée suffit). Le premier élément de droite, Tous, n'ajoute pas de filtre. Le texte filtre à la frappe, après une demi-seconde. Les deux filtres agissent ensemble.</li>
+<li><b>Barre du haut, de gauche à droite</b> : épingler, emprise, figer, filtre de catégorie ou de champ, filtre de texte. L'épingle bleue suit la couche actuelle de la légende. L'épingle rouge garde cette couche. L'emprise peut être toutes les entités, la sélection, le visible sur la carte, ou le modifié dans cette session. Figer garde une colonne à gauche et aligne les lignes. Le filtre a deux listes : catégorie ou champ à gauche, valeurs à droite (une valeur cochée suffit). Le premier élément de droite, Tous, n'ajoute pas de filtre. Le texte filtre à la frappe, après une demi-seconde. Les deux filtres agissent ensemble. Quand le filtre de texte a du contenu, la liste et le nombre de valeurs du filtre suivent les lignes filtrées. Après avoir coché des valeurs précises, cliquer un autre champ ne change plus le champ du filtre.</li>
 <li><b>Modifications non enregistrées</b> : la cellule devient jaune pâle. Fermer la fenêtre ne pose pas une autre question. Enregistrer et annuler restent dans QGIS.</li>
 <li><b>Contrôle à l'écriture</b> : saisie, remplissage, insertion rapide et collage sont vérifiés selon le type du champ. Ce qui ne tient pas est ignoré. Une décimale écrite dans un entier est arrondie. Un texte trop long est listé avant confirmation. Les champs d'expression et les jointures non modifiables sont en lecture seule.</li>
 <li><b>Remplissage</b> (édition seulement) : constante, numéro autour du texte, texte ajouté, expression et remplacement. On peut mettre à jour les lignes filtrées ou la sélection. Une constante peut être le nom d'un autre champ : cette colonne est alors copiée. Pour écrire un texte exactement égal à un nom de champ, mettez-le entre apostrophes. Le numéro autour du texte se place avant ou après et garde le texte. La largeur peut être sans zéros, automatique ou fixe. Les zéros ne restent que dans les champs texte. Une cellule vide ne reçoit que le numéro. Le texte ajouté ne change que le texte déjà présent. L'expression est une expression QGIS. Le remplacement a trois modes ; par défaut, standard plus une constante. Standard ne change que le texte trouvé, partout dans la cellule. Autour de la recherche insère avant ou après et garde l'original. Champ entier remplace toute la cellule dès qu'elle correspond. On peut écrire une constante ou une expression par entité. Les trois modes sont dans une seule case. La casse compte et la recherche est partielle, sauf si vous allumez l'icône de correspondance entière. Les cellules vides sont ignorées. Une constante vide efface le texte trouvé.</li>
@@ -90,9 +90,8 @@ Sur un champ à table de valeurs, la valeur stockée reste le code. Ici on modif
 <li><b>Raccourcis</b> : une ligne par outil. Cliquez dans la case et pressez une combinaison pour l'enregistrer ; Retour arrière ou Suppr l'efface. Ils ne répondent que dans la fenêtre QGIS, pas partout dans le système. Une combinaison déjà prise par une autre ligne, par une touche fixe de la table (copier des cellules, couper, coller) ou par une autre fonction QGIS est refusée, et son détenteur est nommé. Table fermée, presser le raccourci dans la fenêtre principale de QGIS ouvre d'abord la table, puis lance l'outil. Tout effacer vide tous les enregistrements d'un coup.</li>
 <li><b>Paramètres</b> :
 « Afficher la longueur de ligne des entités sélectionnées » : pour les couches de lignes, le centre du bas de la fenêtre du tableau montre la longueur totale des entités sélectionnées. Calculée depuis la géométrie, jamais depuis un champ. Désactivé par défaut.
-« Le filtre suit le champ actif » : sur les couches non catégorisées, le filtre suit la colonne cliquée (les valeurs cochées reviennent à Tout) ; les couches catégorisées restent sur le filtre par catégorie. Activé par défaut.
+« Le filtre suit le champ actif » : sur une couche non catégorisée, tant que le filtre est encore sur Tout, il suit la colonne cliquée. Après avoir coché des valeurs précises, cliquer un autre champ ne change plus. Les couches catégorisées restent sur le filtre par catégorie. Activé par défaut.
 « Limite de valeurs du filtre rapide » : combien de valeurs distinctes la boîte Filtrer peut lister au maximum. Au-delà, seules les premières s'affichent.
-« Tolérance d'accrochage du contrôle de direction (m) » : deux extrémités ne comptent comme reliées que sous cette distance. Défaut 0.6. La case de tolérance de la fenêtre de direction suit cette valeur.
 « En-têtes de colonne » : Nom de champ seul (le nom de la source de données), Alias d'abord (l'alias ou le nom affiché de la remarque de champ s'il existe, sinon le nom du champ) ou Alias et nom de champ (deux lignes, par défaut).
 « Méthode de remplissage par défaut (édition) » : Retenir le dernier (par défaut), ou l'une de Constante, Numéro autour du texte, Ajouter du texte, Expression, Remplacer.</li>
 </ul>
@@ -110,29 +109,8 @@ Les types de géométrie doivent correspondre. La source et la cible ne peuvent 
 <li><b>Couches</b> : source sur la première ligne, cible sur la seconde. Filtrez les listes par point, ligne ou polygone. La source peut être chargée depuis un fichier vecteur que QGIS sait ouvrir, ou avec « Charger depuis le presse-papiers » : utilisez d'abord Édition → Copier des entités de QGIS dans le projet source, puis cliquez sur le bouton, choisissez le SCR source, et une couche temporaire est créée et devient la source.</li>
 <li><b>Champs</b> : chaque ligne est un champ cible. Choisissez le champ source à droite. Apparier les noms identiques remplit les paires uniques. L'appariement approximatif ignore espaces et traits de soulignement, et ne remplit une paire que si elle est unique. Masquer les champs source déjà utilisés les retire des autres listes. Décochez pour envoyer un même champ source vers plusieurs cibles. Les répétitions sont marquées en rouge.</li>
 <li><b>Options</b> : ne copier que les entités sélectionnées sur la source. Quand les systèmes de coordonnées diffèrent, la reprojection vers la cible est activée par défaut.</li>
-<li><b>Copier maintenant</b> écrit dans le tampon d'édition de la cible. Enregistrez les modifications de la cible pour les garder dans le fichier.</li>
+<li><b>Copier maintenant</b> écrit dans la couche cible. Si la cible est en édition, enregistrez et fermez d'abord l'édition. La géométrie est adaptée à la cible, donc un shapefile peut l'accepter.</li>
 <li><b>Enregistrer</b> garde la correspondance sur cet ordinateur pour la prochaine ouverture de cette paire de couches.</li>
-</ul>
-""",
-    ),
-    (
-        "Sens des lignes",
-        """
-<h3>Rôle</h3>
-<p>Le parcours part en même temps de tous les points de la couche de départ, suit les lignes connectées, repère celles dont le sens de numérisation est inversé et inverse l'ordre des sommets.
-Plus besoin de choisir un seul départ : après le filtre de catégorie, les points restants sont tous des départs, et le sens d'une ligne est décidé par le départ le plus proche.
-Deux extrémités comptent comme le même point seulement si elles sont assez proches. Un vide arrête le parcours. Les attributs ne changent pas. Seul l'ordre des sommets est écrit dans le tampon d'édition, et vous enregistrez la couche vous-même.</p>
-<p>Le contrôle ne signale qu'un seul type d'erreur : une ligne qu'aucun départ n'atteint. Une ligne qui s'arrête simplement est normal, pas une erreur.</p>
-<h3>Mode d'emploi</h3>
-<ul>
-<li><b>Ouvrir</b> depuis Sens des lignes sur la barre de la table.</li>
-<li><b>Tolérance d'accrochage</b>, en mètres, 0.6 par défaut (modifiable aussi dans Réglages → Paramètres). Si A est près de B et B près de C, les trois extrémités sont un seul point, même si A et C sont plus éloignés que la tolérance. Faites attention là où les extrémités sont denses.</li>
-<li><b>Couche de départ</b> : une couche de points. Le bouton de droite filtre par catégorie. Les catégories décochées dans la légende sont quand même listées. Cochez-les pour les inclure. Les points qui passent le filtre agissent tous comme départs en même temps. Un départ qui ne touche aucune extrémité de ligne est ignoré et signalé dans le résultat.</li>
-<li><b>Lignes</b> : ajoutez au moins une couche de lignes. Vous pouvez en ajouter plusieurs et filtrer chacune. Le long d'une ligne, le côté départ est le début de la ligne et l'autre côté est la fin.</li>
-<li><b>Branches</b> : chaque extrémité de ligne est un nœud. Quand le parcours atteint un point d'où partent plusieurs lignes, il suit chacune vers l'extérieur, en s'éloignant de ce point. Les branches ne sont pas des erreurs.</li>
-<li><b>Fins</b>, facultatives, qui ne comptent que là où les lignes forment une boucle : la boucle est coupée à la fin, comme si les lignes ne s'y rejoignaient pas, et les deux côtés vont vers elle. Sans boucle, une fin est inutile et ne change rien ; le parcours la traverse. Sur une boucle sans fin, le départ le plus proche l'emporte et la ligne où les deux côtés se rejoignent n'a pas de sens : c'est une fausse boucle, écrite dans une couche temporaire et non cochée. Exactement une fin, sur un nœud, coupe la boucle. Plusieurs fins, ou une fin au milieu d'une ligne et non sur un nœud (six lignes autour du départ, chacune avec une fin au milieu), ne donnent pas de coupure unique : ces lignes vont aussi dans une couche temporaire et ne sont pas tenues pour correctes.</li>
-<li><b>Après Départ</b> : la fenêtre de résultat reste au-dessus et ne bloque pas la carte. Les lignes inversées sont cochées par défaut. Les fausses boucles ne le sont pas. Inverser la sélection ne retourne que les lignes cochées. Une ligne à extrémité ouverte, une ligne jamais reliée, ou une ligne dont les parties ne s'accordent pas, est laissée telle quelle.</li>
-<li><b>Couches temporaires</b> : elles marquent les lignes inversées, les fausses boucles et les sens indécis, affichés par défaut, pour les voir sur la carte. Elles restent après la fermeture de la fenêtre de résultat. Retirez-les vous-même si vous n'en avez pas besoin.</li>
 </ul>
 """,
     ),

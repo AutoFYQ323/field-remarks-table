@@ -3,6 +3,7 @@
 
 import os
 
+from qgis.PyQt.QtCore import QTimer
 from qgis.PyQt.QtGui import QIcon
 from qgis.PyQt.QtWidgets import QMessageBox
 from .qt_compat import QAction
@@ -12,6 +13,8 @@ from .i18n import tr
 
 PLUGIN_TITLE = "Field Remarks Table"
 PLUGIN_MENU = "&Field Remarks Table"
+_OPEN_RETRY_MS = 400
+_OPEN_RETRY_MAX = 6
 
 
 class AttributeTablePlugin:
@@ -23,6 +26,8 @@ class AttributeTablePlugin:
         self._legend_action = None
         self._legend_tip = None
         self._shortcut_carriers = []
+        self._open_retry_left = 0
+        self._open_retry_layer_id = ""
 
     def initGui(self):
         icon_path = os.path.join(self.plugin_dir, "icon.png")
@@ -145,12 +150,6 @@ class AttributeTablePlugin:
 
     def _retitle_temp_legend(self, *_args):
         try:
-            from .tools.line_dir.ntal_engine import retitle_temp_legend
-
-            retitle_temp_legend()
-        except Exception:
-            pass  # nosec B110
-        try:
             from .tools.field_map.layer_source import retitle_field_map_group
 
             retitle_field_map_group()
@@ -265,33 +264,103 @@ class AttributeTablePlugin:
         menu.addSeparator()
         menu.addAction(self._legend_action)
 
+    def _vector_layer_ready(self, layer):
+        if layer is None:
+            return False
+        try:
+            if layer.type() != QgsMapLayer.LayerType.VectorLayer:
+                return False
+            if not layer.isValid():
+                return False
+            layer.fields()
+            return True
+        except Exception:
+            return False
+
+    def _schedule_open_retry(self, layer):
+        layer_id = ""
+        try:
+            layer_id = str(layer.id() or "")
+        except Exception:
+            layer_id = ""
+        if self._open_retry_layer_id != layer_id:
+            self._open_retry_left = _OPEN_RETRY_MAX
+            self._open_retry_layer_id = layer_id
+        if self._open_retry_left <= 0:
+            return False
+        self._open_retry_left -= 1
+        QTimer.singleShot(_OPEN_RETRY_MS, lambda lyr=layer: self.open_table(lyr))
+        return True
+
     def open_table(self, layer=None):
         if layer is None:
-            layer = self.iface.activeLayer()
-        if layer is None or layer.type() != QgsMapLayer.LayerType.VectorLayer:
+            try:
+                layer = self.iface.activeLayer()
+            except Exception:
+                layer = None
+        if layer is None or not self._vector_layer_ready(layer):
+            still_vector = False
+            if layer is not None:
+                try:
+                    still_vector = layer.type() == QgsMapLayer.LayerType.VectorLayer
+                except Exception:
+                    still_vector = False
+            if still_vector and self._schedule_open_retry(layer):
+                return
+            if still_vector:
+                QMessageBox.information(
+                    self.iface.mainWindow(),
+                    PLUGIN_TITLE,
+                    tr("图层尚未就绪，请稍后再打开。"),
+                )
+            else:
+                QMessageBox.information(
+                    self.iface.mainWindow(),
+                    PLUGIN_TITLE,
+                    tr("请先选择一个矢量图层"),
+                )
+            self._open_retry_left = 0
+            self._open_retry_layer_id = ""
+            return
+
+        try:
+            if self.dialog is None:
+                from .dialog import AttributeTableDialog
+
+                # Parent to QGIS main window: stay above QGIS when switching layers
+                # (independent taskbar minimize dropped — conflicts with that z-order).
+                self.dialog = AttributeTableDialog(
+                    self.iface, parent=self.iface.mainWindow()
+                )
+                self.dialog.finished.connect(self._on_dialog_finished)
+
+            self.dialog.set_layer(layer)
+            self.dialog.show()
+            self.dialog.raise_()
+            self.dialog.activateWindow()
+        except Exception:
+            if self.dialog is not None:
+                try:
+                    self.dialog.close()
+                except Exception:
+                    pass  # nosec B110
+                self.dialog = None
+            if self._schedule_open_retry(layer):
+                return
             QMessageBox.information(
                 self.iface.mainWindow(),
                 PLUGIN_TITLE,
-                tr("请先选择一个矢量图层"),
+                tr("图层尚未就绪，请稍后再打开。"),
             )
+            self._open_retry_left = 0
+            self._open_retry_layer_id = ""
             return
-
-        if self.dialog is None:
-            from .dialog import AttributeTableDialog
-
-            # Parent to QGIS main window: stay above QGIS when switching layers
-            # (independent taskbar minimize dropped — conflicts with that z-order).
-            self.dialog = AttributeTableDialog(
-                self.iface, parent=self.iface.mainWindow()
-            )
-            self.dialog.finished.connect(self._on_dialog_finished)
-
-        self.dialog.set_layer(layer)
-        self.dialog.show()
-        self.dialog.raise_()
-        self.dialog.activateWindow()
+        self._open_retry_left = 0
+        self._open_retry_layer_id = ""
 
     def _on_dialog_finished(self, _result):
         self.dialog = None
+        self._open_retry_left = 0
+        self._open_retry_layer_id = ""
         # Settings may have changed while the table was open; refresh carriers.
         self.apply_shortcuts()

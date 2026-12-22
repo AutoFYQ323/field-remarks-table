@@ -268,6 +268,17 @@ def load_vector_layer(path, sublayer=None, layer_name=None):
 
 
 _FIELD_MAP_GROUP = "字段映射"
+LOADED_PROP = "attribute_table_field_map_loaded"
+
+
+def mark_loaded_layer(layer):
+    """Remember a layer this tool loaded from a file."""
+    if layer is None:
+        return
+    try:
+        layer.setCustomProperty(LOADED_PROP, "1")
+    except Exception:
+        return
 
 
 def _find_field_map_group(root):
@@ -317,4 +328,5 @@ def add_layer_to_project(layer, group_name=None):
 
     project.addMapLayer(layer, False)
     group.addLayer(layer)
+    mark_loaded_layer(layer)
     return layer

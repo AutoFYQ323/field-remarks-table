@@ -127,18 +127,6 @@ class SettingsStore:
             limit = 400
         self._s.setValue(f"{self.ROOT}/quick_value_limit", max(10, min(5000, limit)))
 
-    def load_line_dir_tolerance(self):
-        """Line-direction check snap tolerance, meters."""
-        tol = self._number("line_dir_tolerance", 0.6)
-        return tol if tol > 0 else 0.6
-
-    def save_line_dir_tolerance(self, value):
-        try:
-            value = float(value)
-        except (TypeError, ValueError):
-            value = 0.6
-        self._s.setValue(f"{self.ROOT}/line_dir_tolerance", value if value > 0 else 0.6)
-
     # Column header: "name" = field name only, "alias" = alias (or remark
     # label) when there is one, else the name, "both" = alias over name.
     HEADER_MODES = ("both", "alias", "name")
